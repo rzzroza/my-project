@@ -1,0 +1,21 @@
+{
+  "sessionId": "c7f2bf73-da0e-4c36-ba8a-8678139ca506",
+  "name": "https://mmqlumufq4eqo.ok.kimi.link/ COBA JELASKAN DAN RANGKUM CARA",
+  "createdAt": "2026-12-24T21:55:30.404Z",
+  "filename": "c7f2bf73-da0e-4c36-ba8a-8678139ca506.json",
+  "geminiStarted": false,
+  "messages": [
+    {
+      "id": "416433da-6730-4be4-92d1-45061fb7ceee",
+      "role": "user",
+      "content": "https://mmqlumufq4eqo.ok.kimi.link/ COBA JELASKAN DAN RANGKUM CARA MEMBUAT ANIMASI SEPERTI INI PAKAI BAHASA RUST. LENGKAP DETAIL DAN JELAS SEMUANYA",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-xhigh",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-24T21:55:31.369Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
+}
