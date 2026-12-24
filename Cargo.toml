@@ -1,0 +1,53 @@
+[package]
+name = "luna7"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+description = "LUNA-7 Voxel Moon Base Live Game — Pure Rust mobile-only core for Android and iOS"
+
+[lib]
+name = "luna7"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = []
+# Enable full Bevy PBR/wgpu rendering, windowing, and #[bevy_main] for Android and iOS builds.
+mobile_app = ["dep:bevy"]
+
+[dependencies]
+bevy_app = "0.20.1"
+bevy_asset = "0.20.1"
+bevy_color = "0.20.1"
+bevy_derive = "0.20.1"
+bevy_ecs = "0.20.1"
+bevy_input = { version = "0.20.1", default-features = false, features = ["std", "touch", "gestures"] }
+bevy_math = "0.20.1"
+bevy_mesh = "0.20.1"
+bevy_time = "0.20.1"
+bevy_transform = "0.20.1"
+rayon = "1.12.0"
+serde = { version = "1.0", features = ["derive"] }
+
+bevy = { version = "0.20.1", optional = true, default-features = false, features = [
+    "default_app",
+    "3d_bevy_render",
+    "bevy_ui",
+    "bevy_ui_render",
+    "bevy_text",
+    "bevy_winit",
+    "default_font",
+    "multi_threaded",
+    "std",
+    "gestures",
+] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+bevy = { version = "0.20.1", optional = true, default-features = false, features = [
+    "android-game-activity",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
