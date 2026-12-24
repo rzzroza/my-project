@@ -1,352 +1,375 @@
-# LUNA-7 — Voxel Moon Base Diorama (Pure Rust · Android · iOS)
+# LUNA-7 — Voxel Moon Base Live Game (Pure Rust · Android · iOS)
 
-> **Diorama Pangkalan Bulan 3D Interaktif Bergaya Voxel — Dibangun 100% Prosedural dengan Rust Murni**
+> **Game Diorama Pertahanan & Aksi Pangkalan Bulan 3D Interaktif untuk Live TikTok — Dibangun 100% Prosedural dengan Rust Murni**
 >
-> Target Platform: **Android (Vulkan / GLES3)** · **iOS (Metal)** · **Desktop (Native)** · **Web (WASM)**  
-> Status Proyek: **Tahap 1 — Spesifikasi Arsitektur & Dokumentasi (`README.md`)**
+> Target Platform: **Android (Vulkan / GLES3)** · **iOS (Metal)** *(100% Mobile-Only · Orientasi Landscape)*  
+> Mode Permainan: **TikTok Live Interactive Infinity (24 Jam Nonstop · Tanpa Kemenangan)**  
+> Status Proyek: **Tahap 1 — Blueprint Arsitektur & Spesifikasi Game (`README.md`)**
 
 ---
 
 ## Daftar Isi
 
-1. [Ringkasan Proyek](#1-ringkasan-proyek)
-2. [Mengapa Murni Rust?](#2-mengapa-murni-rust)
+1. [Ringkasan & Tujuan Game](#1-ringkasan--tujuan-game)
+2. [Mengapa Murni Rust (Android & iOS Only)?](#2-mengapa-murni-rust-android--ios-only)
 3. [Status & Roadmap Bertahap](#3-status--roadmap-bertahap)
 4. [Arsitektur Sistem & Struktur Proyek Target](#4-arsitektur-sistem--struktur-proyek-target)
 5. [Spesifikasi Teknis Mendalam (Human & AI Reference)](#5-spesifikasi-teknis-mendalam-human--ai-reference)
    - [5.1 Mesin Voxel, Chunk 32x32x32, Palet, & Ambient Occlusion](#51-mesin-voxel-chunk-32x32x32-palet--ambient-occlusion)
    - [5.2 Generasi Medan (Terrain) & Ruangan Prosedural](#52-generasi-medan-terrain--ruangan-prosedural)
-   - [5.3 Katalog Struktur Pangkalan & Interaksi](#53-katalog-struktur-pangkalan--interaksi)
-   - [5.4 Sistem Entitas Dinamis, Kurva, Pathfinding, & State Machine](#54-sistem-entitas-dinamis-kurva-pathfinding--state-machine)
-   - [5.5 Sistem Partikel GPU Ring-Buffer](#55-sistem-partikel-gpu-ring-buffer)
-   - [5.6 Siklus Siang/Malam, Pencahayaan, & Cuaca Dinamis](#56-siklus-siangmalam-pencahayaan--cuaca-dinamis)
-   - [5.7 Audio Prosedural Murni Rust](#57-audio-prosedural-murni-rust)
-6. [Desain Khusus Mobile (Android & iOS)](#6-desain-khusus-mobile-android--ios)
-   - [6.1 Pemetaan Kontrol Sentuh (Touch Gestures) & Mobile HUD](#61-pemetaan-kontrol-sentuh-touch-gestures--mobile-hud)
+   - [5.3 Katalog Struktur Pangkalan, HP Modul, Cooldown Auto-Rebuild, & Animasi Pekerja](#53-katalog-struktur-pangkalan-hp-modul-cooldown-auto-rebuild--animasi-pekerja)
+   - [5.4 Integrasi TikTok Live Real-Time (Komentar Penonton)](#54-integrasi-tiktok-live-real-time-komentar-penonton)
+   - [5.5 Entitas Arena, Kurva, Pathfinding, & Pertempuran Infinity](#55-entitas-arena-kurva-pathfinding--pertempuran-infinity)
+   - [5.6 Kontrol Host, Auto Pilot, & Tombol Pause = Save](#56-kontrol-host-auto-pilot--tombol-pause--save)
+   - [5.7 Partikel GPU Ring-Buffer, Siklus Siang/Malam, Cuaca, & Audio Prosedural](#57-partikel-gpu-ring-buffer-siklus-siangmalam-cuaca--audio-prosedural)
+6. [Desain Khusus Mobile Landscape (Android & iOS)](#6-desain-khusus-mobile-landscape-android--ios)
+   - [6.1 Orientasi Layar Miring (Landscape), Touch Gestures, & HUD](#61-orientasi-layar-miring-landscape-touch-gestures--hud)
    - [6.2 Anggaran Performa & Optimasi Baterai](#62-anggaran-performa--optimasi-baterai)
    - [6.3 Manajemen Siklus Hidup Aplikasi Mobile (Lifecycle)](#63-manajemen-siklus-hidup-aplikasi-mobile-lifecycle)
-7. [Alur Toolchain & Build Target (Tahap Implementasi)](#7-alur-toolchain--build-target-tahap-implementasi)
+7. [Alur Toolchain & Build Target (Android & iOS)](#7-alur-toolchain--build-target-android--ios)
 8. [Kontrak Engineering untuk Kolaborator & AI Agent](#8-kontrak-engineering-untuk-kolaborator--ai-agent)
 
 ---
 
-## 1. Ringkasan Proyek
+## 1. Ringkasan & Tujuan Game
 
-**LUNA-7** adalah simulasi sekaligus game diorama 3D interaktif bertema **pangkalan bulan bergaya voxel (*voxel-art tabletop diorama*)** yang berdiri di atas meja kayu di dalam ruangan luar angkasa dengan planet Bumi yang terbit dan tenggelam di latar belakang.
+**LUNA-7** adalah **game live interaktif 3D bergaya voxel (*voxel-art tabletop diorama*)** bertema pangkalan bulan di atas meja kayu dalam ruangan luar angkasa dengan planet Bumi yang terbit dan tenggelam di latar belakang. Game ini dirancang **khusus untuk siaran Live TikTok di HP Android & iOS dalam posisi layar miring (*Landscape*)** agar area pandang pangkalan bulan luas dan nyaman ditonton.
 
-Ciri khas utama proyek ini adalah **Zero External 3D/Texture Assets**:
-- **Seluruh dunia, kawah, bangunan, kendaraan, astronot, meja kayu, hingga planet Bumi** dibentuk secara **prosedural dari kode Rust** menggunakan grid voxel dan *vertex colors*.
-- **Seluruh animasi hidup secara real-time**: kereta rel melayang mengelilingi pangkalan, rover berpatroli di jalan berliku, astronot berjalan antar kubah (*airlock*) menghindari halangan, roket meluncur dan mendarat kembali secara vertikal, wahana *hopper* melompat antar landasan, *crane* kontainer memindahkan kargo, *drone* mengorbit menara, antena radar memindai langit, robot penambang menggali kawah, serta hujan meteor dan badai debu.
-- **Interaktif penuh**: pengguna dapat menyentuh/mengklik elemen apa pun untuk memicu aksi (meluncurkan roket, menyalakan/mematikan lampu pangkalan, mengirim patroli rover, membuat astronot melambai, memicu *dust ripple* di tanah, hingga mengunci kamera mengikuti wahana bergerak).
-
-Proyek ini dirancang untuk dibangun **secara bertahap** dengan fondasi **Rust murni, modern, efisien, dan ramah mobile (Android & iOS)**.
+### Pilar Utama Gameplay
+1. **Dikontrol Penonton Lewat Komentar TikTok Live (Real-Time):**
+   - Penonton cukup mengetik perintah di kolom komentar **TikTok Live** untuk ikut bermain.
+   - Penonton dapat menjadi **Musuh** (UFO alien, robot penyerang, rover pembajak, serangan meteor), mengirim **Sekutu/Bantuan** (astronot pembela, drone pelindung, suplai energi), atau memicu **Event Arena** (badai debu, *blackout* reaktor, hujan meteor).
+   - **Nama akun TikTok penonton** tampil langsung di atas unit atau ancaman yang mereka panggil.
+2. **Konsep *Infinity* 24 Jam Nonstop (Tanpa Kemenangan):**
+   - Game berjalan terus-menerus tanpa akhir dan **tidak memiliki kondisi menang maupun tamat** (dimainkan 24 jam penuh pun tetap berlanjut).
+   - **Auto-Rebuild + Cooldown Beberapa Menit:** Struktur pangkalan memiliki ketahanan (*HP*). Saat hancur diserang musuh penonton, modul pangkalan memasuki fase **cooldown pemulihan selama beberapa menit (`2–5 menit`)** sebelum pulih otomatis.
+   - **Animasi Pekerja Membangun Ulang Base:** Selama cooldown pemulihan berlangsung, unit pekerja (astronot/robot teknisi visual) muncul di sekitar reruntuhan untuk memainkan **animasi membangun ulang & mengelas modul** (*hanya animasi visual*, bukan unit tempur/ekonomi terpisah) sampai modul bangkit kembali.
+3. **Host ("Tukang Kontrol") + Mode Auto Pilot:**
+   - **Auto Pilot ON:** Kamera otomatis mengarahkan sorotan (*auto-director*) ke titik pertempuran paling ramai atau kemunculan unit penonton terbaru, sekaligus sistem pertahanan pangkalan (turret, drone, rover patroli, peluncuran roket) bergerak melawan musuh secara otomatis.
+   - **Host Control (Manual):** Kapan saja Host dapat menyentuh layar untuk mengambil alih kamera, membidik target, mengerahkan pertahanan, memicu aksi struktur, atau mengatur tempo permainan.
+4. **Tombol Pause = Save Otomatis:**
+   - Menekan tombol **Pause** langsung membekukan seluruh arena, pergerakan entitas, dan timer cooldown **sekaligus menyimpan seluruh state game ke penyimpanan lokal HP**. Host dapat menutup aplikasi atau beristirahat lalu melanjutkan (*Resume*) tepat dari kondisi terakhir.
+5. **100% Prosedural Murni Rust (Zero External 3D/Texture/Audio Assets):**
+   - Seluruh dunia voxel, kawah, struktur, unit, partikel, hingga efek suara dihasilkan langsung oleh kode Rust tanpa aset eksternal `.glb`, `.png`, maupun `.wav` sehingga ukuran APK/IPA sangat ramping.
 
 ---
 
-## 2. Mengapa Murni Rust?
+## 2. Mengapa Murni Rust (Android & iOS Only)?
 
-Memilih **Rust** (dengan arsitektur Data-Oriented ECS `Bevy` + abstraksi GPU modern `wgpu`) memberikan keunggulan krusial untuk game 3D prosedural di perangkat mobile:
+Proyek ini **tidak menargetkan Desktop maupun Web** — 100% difokuskan untuk perangkat **Android** dan **iOS** dengan keunggulan arsitektur ECS (`Bevy`) + GPU modern (`wgpu`):
 
-1. **Tanpa *Garbage Collector* (*Zero GC Pause*):** Animasi kamera, partikel, dan fisika berjalan mulus di 60/120 FPS tanpa *frame drop* mendadak akibat pembersihan memori.
-2. **Komputasi Voxel Paralel Berkecepatan Tinggi:** Generasi ratusan ribu voxel dan perhitungan *Ambient Occlusion* dilakukan paralel di banyak core CPU (`rayon` / `AsyncComputeTaskPool`) dalam hitungan milidetik saat *startup*.
-3. **Ukuran Paket Aplikasi (*APK / IPA*) Sangat Ramping:** Karena seluruh geometri, tekstur bintang/lantai, dan bahkan efek suara dapat dihasilkan secara prosedural di Rust, tidak ada ratusan megabita file `.glb`, `.fbx`, atau tekstur 4K yang membengkak.
-4. **Satu Basis Kode untuk Semua Platform:** Logika simulasi ditulis sekali dalam Rust murni (`luna7_core`), lalu dikompilasi ke:
+1. **Tanpa *Garbage Collector* (*Zero GC Pause*):** Pertempuran ramai dengan puluhan entitas penonton dan ribuan partikel tetap berjalan stabil di 60 FPS tanpa *stutter* mendadak.
+2. **Komputasi Voxel Paralel Berkecepatan Tinggi:** Generasi ratusan ribu voxel dan *Ambient Occlusion* berjalan paralel di CPU multicore mobile saat startup.
+3. **Ukuran Paket APK / IPA Ramping:** Nol aset model 3D/tekstur eksternal membuat aplikasi ringan diunduh dan cepat dipasang di HP.
+4. **Satu Basis Kode Mobile:** Inti game (`luna7_core`) ditulis sekali dalam Rust murni dan dikompilasi langsung ke:
    - **Android** melalui `wgpu` (**Vulkan** utama + fallback **OpenGL ES 3.2**) di dalam `GameActivity`.
    - **iOS** melalui `wgpu` (**Metal**) yang di-*link* ke wrapper Xcode (`UIKit`).
-   - **Desktop & Web (WASM)** untuk iterasi pengembangan dan pengujian cepat sebelum *deploy* ke perangkat fisik.
 
 ---
 
 ## 3. Status & Roadmap Bertahap
 
-Proyek ini dikembangkan secara **inkremental dan terverifikasi** dalam 6 tahap:
+Proyek dikembangkan secara **inkremental dan terverifikasi** dalam 6 tahap:
 
 | Tahap | Fokus | Status | Hasil Akhir (*Deliverable*) |
 | :--- | :--- | :---: | :--- |
-| **Tahap 1** | **Blueprint & Spesifikasi** | 🟢 **Selesai / Aktif** | `README.md` komprehensif untuk manusia & AI sebagai *single source of truth*. |
-| **Tahap 2** | **Fondasi Rust & Mesin Voxel** | ⬜ Menunggu | Workspace Cargo (`cdylib` + `rlib` + `bin`), PRNG deterministik, Noise FBM, `VoxelWorld` ($32^3$ chunk), *Culled Mesher* + 4-level AO, 3 kelas material, kamera orbit. |
-| **Tahap 3** | **Terrain, Ruangan, & Struktur Base** | ⬜ Menunggu | Heightmap $320\times 320$, 22 kawah, 13 *pads*, meja kayu, ruangan antariksa + voxel Bumi, seluruh bangunan pangkalan + rel melayang + *hitbox*. |
-| **Tahap 4** | **Kurva, Entitas, Animasi, & Partikel** | ⬜ Menunggu | `Catmull-Rom` + *arc-length LUT*, graf BFS astronot, 9 tipe entitas bergerak + *state machine*, GPU *instanced particle ring-buffer* (debu, api, meteor, badai, *ripple*). |
-| **Tahap 5** | **Interaksi Mobile, HUD, & Audio** | ⬜ Menunggu | *Touch gestures* (1-jari orbit, 2-jari pinch/pan, tap raycast), HUD adaptif *safe-area*, *billboard labels*, siklus siang/malam, sintesis audio prosedural Rust. |
-| **Tahap 6** | **Packaging Android, iOS, & Profiling** | ⬜ Menunggu | Wrapper `android/` (`GameActivity` + Gradle + `cargo-ndk`), wrapper `ios/` (Xcode + `staticlib`), optimasi thermal/VRAM, uji perangkat nyata. |
+| **Tahap 1** | **Blueprint & Spesifikasi** | 🟢 **Selesai / Verifikasi** | `README.md` komprehensif untuk game Live TikTok Infinity Android & iOS. |
+| **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | ⬜ Menunggu | `Cargo.toml` (`cdylib` + `staticlib` + `rlib`), PRNG deterministik, Noise FBM, `VoxelWorld` ($32^3$ chunk), *Culled Mesher* + 4-level AO, 3 kelas material, kamera orbit *Landscape*. |
+| **Tahap 3** | **Terrain, Ruangan, & Struktur Destructible** | ⬜ Menunggu | Heightmap $320\times 320$, 22 kawah, 13 *pads*, meja kayu, ruangan antariksa + voxel Bumi, seluruh bangunan pangkalan (dengan HP, state rusak, & rel melayang). |
+| **Tahap 4** | **Entitas, Pertempuran, & Animasi Pekerja** | ⬜ Menunggu | `Catmull-Rom` + LUT, graf BFS, entitas pangkalan + unit musuh/sekutu berlabel nama TikTok, animasi pekerja rebuild selama cooldown 2–5 menit, GPU *particle ring-buffer*. |
+| **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, & Audio** | ⬜ Menunggu | Konektor Rust **TikTok Live Real-Time** (`piratetok-live-rs` / `tiktok-live-rust` + adapter cadangan), parser perintah komentar & *rate-limiter*, **Pause = Save**, Auto Pilot kamera & pertahanan, HUD *Landscape*, 7 SFX prosedural Rust. |
+| **Tahap 6** | **Packaging Android, iOS, & Uji Perangkat** | ⬜ Menunggu | Wrapper `android/` (`GameActivity` + Gradle + `cargo-ndk` + kunci *Landscape*), wrapper `ios/` (Xcode + `staticlib` + kunci *Landscape*), optimasi termal/baterai, uji perangkat Android & iOS nyata. |
 
-> **Catatan Status Repositori:** Saat ini repositori baru berisi **Tahap 1 (`README.md`)**. Kode sumber Rust (`Cargo.toml`, `src/`, `android/`, `ios/`) akan dibuat secara berurutan mulai Tahap 2.
+> **Catatan Status Repositori:** Saat ini repositori baru berisi **Tahap 1 (`README.md`)**. Kode sumber Rust (`Cargo.toml`, `src/`, `android/`, `ios/`) akan dibangun berurutan mulai Tahap 2 setelah `README.md` diverifikasi.
 
 ---
 
 ## 4. Arsitektur Sistem & Struktur Proyek Target
 
-Untuk mendukung **Android (`cdylib`)**, **iOS (`staticlib`)**, dan **Desktop (`bin`)** secara bersih tanpa duplikasi kode, struktur repositori target dirancang sebagai berikut:
+Untuk mendukung **Android (`cdylib`)** dan **iOS (`staticlib`)** secara bersih tanpa target Desktop atau Web, struktur repositori dirancang sebagai berikut:
 
 ```text
 luna7/
 ├── README.md                    # Dokumentasi induk & kontrak arsitektur (Tahap 1)
-├── Cargo.toml                   # Konfigurasi crate (lib cdylib/staticlib/rlib + bin)
+├── Cargo.toml                   # Konfigurasi crate (lib cdylib/staticlib/rlib — Android & iOS only)
 ├── src/
-│   ├── main.rs                  # Entry point tipis untuk Desktop (`cargo run`)
-│   ├── lib.rs                   # Entry point utama (`#[bevy_main]` untuk mobile & app setup)
+│   ├── lib.rs                   # Entry point utama (`#[bevy_main]` untuk Android & iOS)
 │   ├── math.rs                  # LCG PRNG deterministik, hash3, Value Noise, FBM, smoothstep
 │   ├── voxel/
-│   │   ├── mod.rs               # VoxelWorld (HashMap<IVec3, Chunk 32³>), operasi primitif (box/cyl/sphere)
+│   │   ├── mod.rs               # VoxelWorld (HashMap<IVec3, Chunk 32³>), operasi primitif
 │   │   ├── palette.rs           # Tabel palet warna, dither factor, & MatClass (Opaque/Emissive/Glass)
-│   │   └── mesher.rs            # Hidden face culling, 4-level vertex AO, diagonal flip, Bevy Mesh builder
+│   │   └── mesher.rs            # Hidden face culling, 4-level vertex AO, diagonal flip, Mesh builder
 │   ├── world/
 │   │   ├── terrain.rs           # Grid 320×320, kawah, pads, jalan, rel clearance, boulders
-│   │   ├── structures.rs        # Kubah habitat, greenhouse, tower, garasi, launch pad, reaktor, meja kayu
+│   │   ├── structures.rs        # Struktur pangkalan (HP, status hancur/cooldown), rel, meja kayu
 │   │   └── room.rs              # Dinding/lantai ruangan, tekstur prosedural bintang, voxel Bumi
-│   ├── sim/
+│   ├── arena/
 │   │   ├── curves.rs            # Catmull-Rom tertutup + Arc-Length Lookup Table (LUT)
 │   │   ├── pathfinding.rs       # Graf navigasi 26 node, Liang-Barsky segment-AABB test, BFS
-│   │   ├── models.rs            # Pembentuk model voxel dinamis (astronot 4-frame, rover, roket, dll.)
-│   │   ├── entities.rs          # Components & Systems (Astro, Rover, Train, Rocket, Hopper, Crane, Drone, Miner)
-│   │   ├── particles.rs         # Ring-buffer particle pool (debu, api stretched, meteor, badai, ripple)
+│   │   ├── models.rs            # Model voxel dinamis (astronot, pekerja rebuild, UFO, rover, roket)
+│   │   ├── entities.rs          # Entitas base, unit musuh/sekutu penonton, & state machine pertempuran
+│   │   ├── rebuild.rs           # Cooldown auto-rebuild (2–5 menit) & spawner animasi visual pekerja
+│   │   ├── autopilot.rs         # Auto-director kamera & AI pertahanan pangkalan otomatis
+│   │   ├── particles.rs         # Ring-buffer particle pool (debu, api, ledakan, percikan las, meteor)
 │   │   └── weather.rs           # Siklus siang/malam 240s, pencahayaan adaptif, hujan meteor, badai debu
+│   ├── live/
+│   │   ├── mod.rs               # Trait konektor TikTok Live real-time & manajemen reconnect
+│   │   ├── tiktok_webcast.rs    # Implementasi live client Rust (`piratetok-live-rs` / fallback adapter)
+│   │   └── commands.rs          # Parser komentar penonton (!serang, !ufo, !bantu, dll.) & antrean adil
+│   ├── save/
+│   │   └── mod.rs               # Persistensi Pause = Save ke storage lokal Android/iOS (JSON/bincode)
 │   ├── interaction/
-│   │   ├── camera.rs            # Kamera orbit sferis, exponential damping, follow, flyTo, touch/mouse input
-│   │   └── picking.rs           # Raycasting berjenjang (Entitas Dinamis -> Hitbox Struktur -> Tanah)
+│   │   ├── camera.rs            # Kamera orbit Landscape, exponential damping, follow, flyTo, touch
+│   │   └── picking.rs           # Raycasting sentuh (Musuh/Entitas -> Struktur -> Tanah)
 │   ├── audio/
-│   │   └── mod.rs               # Sintesis audio prosedural murni Rust & manajemen state background
+│   │   └── mod.rs               # Sintesis audio prosedural murni Rust & manajemen state audio
 │   └── ui/
-│       └── mod.rs               # HUD kontrol mobile-friendly, safe-area layout, toast, 3D labels, modal help
-├── android/                     # Wrapper Gradle + Kotlin GameActivity + jniLibs (Tahap 6)
-└── ios/                         # Proyek Xcode + Swift/ObjC bridging untuk Metal & UIKit (Tahap 6)
+│       └── mod.rs               # HUD Landscape ramah sentuh, safe-area, status TikTok, Pause=Save, Auto Pilot
+├── android/                     # Wrapper Gradle + Kotlin GameActivity (Landscape lock + jniLibs)
+└── ios/                         # Proyek Xcode + Swift/ObjC Metal & UIKit (Landscape lock + staticlib)
 ```
 
 ### Stack Crate Rust yang Direkomendasikan
-- **Engine & Rendering:** `bevy` (v0.20+ dengan fitur minimal terkurasi agar kompilasi cepat dan ukuran binary mobile kecil; backend `wgpu` untuk Vulkan/GLES3/Metal).
-- **Matematika:** `glam` (`Vec3`, `IVec3`, `Quat`, `Mat4` — terintegrasi langsung di `bevy::math`).
+- **Engine & Rendering:** `bevy` (fitur minimal terkurasi khusus mobile; backend `wgpu` untuk Vulkan/GLES3/Metal).
+- **Matematika:** `glam` (`Vec3`, `IVec3`, `Quat`, `Mat4` via `bevy::math`).
 - **Paralelisme CPU:** `rayon` atau `bevy::tasks::AsyncComputeTaskPool` untuk *chunk meshing* multithread.
-- **UI Overlay:** `bevy_ui` (native, ringan, nol dependensi eksternal) atau `bevy_egui` (opsional untuk prototipe cepat).
-- **Audio Prosedural:** `rodio` / `cpal` / `kira` atau generator PCM langsung lewat `bevy_audio` (*custom `Decodable` asset*).
+- **TikTok Live Real-Time:** `piratetok-live-rs` (atau `tiktok-live-rust`) berbasis `tokio` + `tokio-tungstenite` + `rustls` (TLS murni Rust tanpa OpenSSL agar kompilasi silang Android/iOS mulus) + `prost`, dengan adapter cadangan opsional untuk `tiktoklive` / `tiktok_live_connector_rust`.
+- **Serialisasi Save State:** `serde` + `serde_json` / `bincode` untuk mekanik **Pause = Save** di direktori data aplikasi mobile.
+- **UI Overlay:** `bevy_ui` (native, ringan, mendukung *safe-area* dan teks *billboard* nama penonton).
+- **Audio Prosedural:** `rodio` / `cpal` atau generator PCM langsung lewat `bevy_audio` (*custom `Decodable` asset*).
 
 ---
 
 ## 5. Spesifikasi Teknis Mendalam (Human & AI Reference)
 
-Bagian ini mendefinisikan **spesifikasi eksak** setiap subsistem sehingga pengembang manusia maupun agen AI dapat mengimplementasikan ulang perilaku `LUNA-7` dengan presisi tinggi tanpa menebak-nebak.
+Bagian ini mendefinisikan **spesifikasi eksak** setiap subsistem sehingga pengembang manusia maupun agen AI dapat mengimplementasikan ulang `LUNA-7` dengan presisi tinggi.
 
 ### 5.1 Mesin Voxel, Chunk 32x32x32, Palet, & Ambient Occlusion
 
 1. **Penyimpanan Chunk (`32 × 32 × 32`):**
-   - Setiap chunk menyimpan array tetap `[u8; 32_768]` (32 KB) dengan indeks:
+   - Array tetap `[u8; 32_768]` (32 KB) dengan indeks:
      $$\text{idx}(x, y, z) = ((x \land 31) \ll 10) \mid ((y \land 31) \ll 5) \mid (z \land 31)$$
-   - Koordinat chunk dihitung dengan pembagian Euclidean `pos.div_euclid(IVec3::splat(32))` agar koordinat negatif (seperti meja di `y = -60..-1` dan `x, z ∈ [-184, 183]`) bekerja konsisten tanpa bug pembulatan ke nol.
+   - Koordinat chunk dihitung memakai pembagian Euclidean `pos.div_euclid(IVec3::splat(32))` agar koordinat negatif (meja di `y = -60..-1`, `x, z ∈ [-184, 183]`) konsisten.
 
 2. **Tiga Kelas Material (`MatClass`):**
-   Setiap entri palet memiliki `(rgb: [u8; 3], dither: f32, class: MatClass)`:
-   - `Opaque (0)`: Material standar terkena cahaya matahari, *point light*, dan menerima/membuat bayangan (*cast & receive shadow*).
-   - `Emissive (1)`: Material *unlit* menyala terang (jendela, lampu navigasi, indikator reaktor, lampu strip) — dapat di-toggle global (`lightsOn`).
-   - `Glass (2)`: Kaca semi-transparan (`alpha = 0.5`, `depth_write = false`, tanpa bayangan), dirender setelah material padat (`renderOrder = 2`).
+   - `Opaque (0)`: Material padat terkena cahaya matahari, *point light*, menerima/membuat bayangan.
+   - `Emissive (1)`: Material menyala terang (jendela, lampu navigasi, indikator reaktor, laser/thruster) — mendukung toggle `lightsOn` dan status padam saat modul rusak/`blackout`.
+   - `Glass (2)`: Kaca semi-transparan (`alpha = 0.5`, `depth_write = false`), dirender setelah material padat.
 
 3. **Algoritma *Meshing* per Chunk:**
-   Setiap chunk menghasilkan maksimal 3 sub-mesh (satu per `MatClass`):
-   - **Hidden Face Culling:** Untuk tiap sisi `f ∈ 0..6`, cek voxel tetangga `nb = world.get(pos + normal)`. Sisi dilewati jika `nb != 0`, **kecuali** jika `nb` bertipe `Glass` dan voxel saat ini bukan `Glass`.
-   - **Per-Vertex Ambient Occlusion (AO):** Khusus untuk voxel `Opaque`, hitung 3 tetangga di bidang sisi tersebut (`side1`, `side2`, `corner`):
+   - **Hidden Face Culling:** Cek 6 tetangga sisi; sisi dilewati jika tetangga terisi, kecuali jika tetangga bertipe `Glass` dan voxel saat ini bukan `Glass`.
+   - **Per-Vertex Ambient Occlusion (AO):** Hitung 3 tetangga sisi (`side1`, `side2`, `corner`):
      $$\text{ao} = \begin{cases} 0 & \text{jika } s_1 = 1 \land s_2 = 1 \\ 3 - (s_1 + s_2 + s_3) & \text{selainnya} \end{cases}$$
      Petakan ke faktor kecerahan `AOF = [0.40, 0.62, 0.83, 1.0]`.
-   - **Color Dithering:** Kalikan warna dasar dengan `1.0 + (hash3(x, y, z) - 0.5) * 2.0 * dither` dan faktor AO sehingga setiap kubus memiliki variasi mikro yang alami.
-   - **Diagonal Quad Flip:** Saat membuat 2 segitiga dari 4 titik sudut `(0, 1, 2, 3)`:
-     - Jika `ao[0] + ao[2] >= ao[1] + ao[3]` → indeks `(b, b+1, b+2, b, b+2, b+3)`.
-     - Selainnya → indeks `(b+1, b+2, b+3, b+1, b+3, b)` untuk menghindari artefak bayangan miring.
-
-4. **Skalabilitas Mobile:**
-   - Gunakan `u16` index buffer jika jumlah vertex per sub-mesh `<= 65_535`, dan `u32` jika lebih besar (menghemat 50% bandwidth memori indeks di GPU mobile).
+   - **Color Dithering:** Kalikan warna dasar dengan `1.0 + (hash3(x, y, z) - 0.5) * 2.0 * dither` dan faktor AO.
+   - **Diagonal Quad Flip:** Flip indeks segitiga berdasarkan perbandingan `ao[0] + ao[2] >= ao[1] + ao[3]` untuk menghindari artefak bayangan miring.
+   - **Index Buffer Mobile:** Gunakan `u16` jika vertex `<= 65_535`, dan `u32` jika lebih besar.
 
 ---
 
 ### 5.2 Generasi Medan (Terrain) & Ruangan Prosedural
 
-Seluruh generasi dunia bersifat **deterministik** menggunakan LCG PRNG (`seed = 90210`, `s = s.wrapping_mul(1664525).wrapping_add(1013904223)`):
+Generasi dunia bersifat **deterministik** menggunakan LCG PRNG (`seed = 90210`, `s = s.wrapping_mul(1664525).wrapping_add(1013904223)`):
 
 1. **Grid Terrain ($320 \times 320$, `L = 160`, `B = 14`):**
-   - Elevasi dasar dibentuk dari dua lapis *FBM Value Noise* (`256×256` lookup grid dengan interpolasi *cubic Hermite*).
-   - Di batas utara (`z < -138`), elevasi dinaikkan secara kuadratik untuk membentuk pegunungan/tebing latar belakang.
-2. **22 Kawah:**
-   - 1 *Mining Crater* tetap di `(-95, -85)` radius `26`, kedalaman `10`, dasar `B - 9`.
-   - 21 kawah acak (`r ∈ [4, 13]`) ditempatkan via *rejection sampling* agar menjaga jarak aman dari *pads*, jalan, rel, dan kawah lain.
-   - Profil ketinggian: cekungan `d^2` dengan eksponen `1.3` di dalam (`d < 1.0`) dan bibir kawah meninggi di `0.72 < d < 1.38`.
+   - Dua lapis *FBM Value Noise* (`256×256` lookup grid + interpolasi *cubic Hermite*), dengan pegunungan latar di sisi utara (`z < -138`).
+2. **22 Kawah & 110 Batu:**
+   - 1 *Mining Crater* tetap di `(-95, -85)` radius `26`, kedalaman `10`, plus 21 kawah acak via *rejection sampling*.
+   - 110 *boulders* (*squashed ellipsoid* `sy = 0.8`) disebar di luar jalur jalan/rel/pad.
 3. **13 Area Datar (*Pads*) & Jalan Raya:**
-   - Area bangunan diratakan ke ketinggian pad menggunakan `smoothstep(d / 6.0)`.
-   - Jalan raya meratakan elevasi menggunakan *moving average* sepanjang kurva jalan (`±14` sampel) lalu mewarnai permukaan (`ROAD` & jejak ban `TRK`).
-   - 4 lintasan jejak rover acak dilukis di atas regolit terbuka; 110 batu (*boulders*) berbentuk *squashed ellipsoid* (`sy = 0.8`) disebar di luar zona pad/jalan/rel.
+   - Area bangunan diratakan dengan `smoothstep(d / 6.0)`; jalan raya diratakan via *moving average* sepanjang kurva jalan (`±14` sampel).
 4. **Meja Kayu, Ruangan Antariksa, & Voxel Bumi:**
-   - Alas meja diorama `[-184..183, -9..-1, -184..183]` warna kayu (`WOOD`, `WOOD_D`) dengan 4 kaki meja (`WOOD_L`) turun hingga lantai ruangan di `y = -60`.
-   - Dinding & langit-langit ruangan menampilkan tekstur *pixel-art* bintang (*nearest-neighbor filter*) beserta 4 poster berbingkai.
-   - **Voxel Bumi (`R = 28`):** Kulit bola voxel berlubang di `(-70, 60, -266)` dengan pewarnaan FBM untuk lautan, daratan, gurun ekuator, es kutub, dan lapisan awan, serta *baked lighting* arah tetap.
+   - Alas meja `[-184..183, -9..-1, -184..183]` + 4 kaki hingga `y = -60`.
+   - Dinding ruangan berbintang (*pixel-art nearest-neighbor*) + 4 poster + **Voxel Bumi (`R = 28`)** di `(-70, 60, -266)`.
 
 ---
 
-### 5.3 Katalog Struktur Pangkalan & Interaksi
+### 5.3 Katalog Struktur Pangkalan, HP Modul, Cooldown Auto-Rebuild, & Animasi Pekerja
 
-| Struktur | Koordinat / Deskripsi | Aksi Saat Di-Tap / Diklik |
-| :--- | :--- | :--- |
-| **Habitat Cluster** | 4 kubah kaca berusuk + terowongan penghubung + *airlock* | Menyalakan siklus *airlock* & memunculkan astronot baru (+ batas maks 16) |
-| **Greenhouses (×3)** | 3 rumah kaca silinder berisi bedengan tanah & tanaman | Toggle lampu tumbuh (*grow-lights* warna magenta) & terbang kamera |
-| **Command Tower** | Menara kendali pusat tinggi (`y = B..B+52`) | Toggle **seluruh lampu emissive & point light** pangkalan |
-| **Rover Garage** | Garasi 3 pintu dengan garis peringatan kuning-gelap | Mengirim **3 rover patroli** keluar garasi menuju jalan lingkar |
-| **Launch Pad & Gantry** | Landasan peluncuran lingkaran (`r = 26`) + menara merah | Memicu **urutan peluncuran roket** jika roket di landasan |
-| **Hopper Pads A & B** | 2 landasan huruf "H" di timur & barat pangkalan | Memanggil **Hopper** terbang melintasi pangkalan menuju pad tersebut |
-| **Propellant Farm** | 6 tangki putih-oranye/biru + jaringan pipa ke launch pad | Terbang kamera ke tangki propelan |
-| **Solar Farm** | 4×6 panel surya miring + jalur pipa kabel | Menampilkan status daya & terbang kamera |
-| **Fission Reactor** | Bangunan reaktor dengan inti cahaya biru berdenyut | Memicu **lonjakan daya (*power surge*)** intensitas cahaya reaktor |
-| **Regolith Plant** | Pabrik pengolahan + konveyor dari kawah + gantry di atas rel | Menyemburkan uap/partikel dari cerobong pabrik |
-| **Mining Crater** | Kawah tambang barat laut tempat robot penggali beroperasi | Fokus kamera ke area tambang |
-| **Container Yards (×2)** | 2 pelataran peti kemas warna-warni + 1 Tower Crane | Fokus kamera ke area logistik |
-| **Transit Station** | Stasiun selatan dengan lampu indikator kuning | Fokus kamera ke stasiun |
-| **Orbital Rail Loop** | Jalur rel melayang tertutup (`y = 29..30`) + pilar penyangga | — (dilalui kereta 7 gerbong nonstop) |
+Setiap struktur utama pangkalan memiliki **integritas (HP)**, dapat diserang musuh penonton, dan masuk siklus **Auto-Rebuild** saat HP mencapai `0`:
 
----
+| Struktur | Peran di Arena | Status Saat Hancur & Cooldown | Aksi Tap Host |
+| :--- | :--- | :--- | :--- |
+| **Command Tower** | Pusat komando, radar utama, & kontrol lampu pangkalan | **Cooldown `4–5 menit`**: lampu base redup/darurat, Auto-Director tetap aktif | Toggle seluruh lampu & fokus kamera |
+| **Habitat Cluster (×4 kubah)** | Tempat keluar-masuk astronot pembela | **Cooldown `3 menit`**: kubah retak/berasap, spawn astronot berhenti sementara | Kirim astronot pembela & siklus *airlock* |
+| **Fission Reactor** | Sumber daya & penguat turret/perisai energi | **Cooldown `4 menit`**: pangkalan masuk mode hemat daya/*blackout* parsial | Picu *power surge* pertahanan |
+| **Solar Farm** | Penyuplai daya tambahan & pengurang waktu cooldown modul lain | **Cooldown `2–3 menit`**: panel surya padam, bonus kecepatan pemulihan nonaktif | Cek status daya & fokus kamera |
+| **Rover Garage** | Bengkel & titik keluar rover patroli/tempur | **Cooldown `3 menit`**: pintu tertutup puing | Kerahkan 3 rover patroli tempur |
+| **Launch Pad & Gantry** | Landasan peluncuran roket serangan balik/suplai | **Cooldown `4 menit`**: peluncuran tertunda hingga selesai dibangun | Luncurkan roket |
+| **Hopper Pads A & B** | Landasan wahana *hopper* pengangkut logistik | **Cooldown `2 menit`**: pad nonaktif sementara | Panggil *hopper* ke pad terkait |
+| **Greenhouses (×3)** | Modul penunjang astronot | **Cooldown `2 menit`**: lampu *grow-light* padam | Toggle *grow-lights* magenta |
+| **Propellant Farm** | Tangki bahan bakar roket & *hopper* | **Cooldown `3 menit`**: memicu ledakan visual saat hancur | Fokus kamera tangki |
+| **Regolith Plant & Mining Crater** | Pengolahan mineral bahan perbaikan | **Cooldown `3 menit`**: cerobong berhenti mengepul | Semburan uap / fokus area tambang |
+| **Container Yards (×2) & Crane** | Area logistik & *tower crane* | **Cooldown `2 menit`**: crane berhenti beroperasi | Fokus logistik |
+| **Transit Station & Orbital Rail** | Jalur kereta 7 gerbong nonstop mengelilingi pangkalan | Kereta melambat/berhenti darurat di stasiun jika stasiun rusak (`2 menit`) | Fokus stasiun / *express mode* |
 
-### 5.4 Sistem Entitas Dinamis, Kurva, Pathfinding, & State Machine
-
-1. **Kurva `Catmull-Rom` + *Arc-Length LUT* (Jalan & Rel Kereta):**
-   - Titik kontrol jalan (`13` titik) dan rel (`11` titik) diubah menjadi kurva tertutup.
-   - Evaluasi kurva disampel ulang berdasarkan **panjang busur seragam** agar kecepatan kendaraan konstan di tikungan tajam maupun trek lurus.
-   - **Kereta Orbital (`ENT.train`):** 1 lokomotif + 6 gerbong bergerak dengan kecepatan `15` (atau `24` *express mode* saat diklik), diposisikan pada `u - i * (12.0 / track_len)`.
-
-2. **Astronot (*4-Frame Voxel Swapping* + *BFS Pathfinding*):**
-   - Tiap warna aksen (Oranye, Biru, Merah, Hijau, Teal) membangun **4 model voxel sekali saja**: `Frame 0` (berdiri), `Frame 1` (langkah kiri), `Frame 2` (langkah kanan), `Frame 3` (melambai). Animasi berjalan cukup mengganti visibilitas/handle mesh tanpa regenerasi voxel.
-   - Graf navigasi memiliki `26` simpul (`NODES`), `10` di antaranya pintu bangunan (`DOORS`). Garis penghubung antar simpul divalidasi dengan *Liang-Barsky segment-AABB test* terhadap kotak halangan (`OBST`), lalu rute terpendek dicari dengan **BFS**.
-   - State: `Idle` → `Inside` (bersembunyi di dalam kubah) atau `Walk` → `Wave` (menghadap kamera saat diklik).
-
-3. **Rover (`Road` & `Patrol Waypoints`):**
-   - Badan rover + **4 child mesh roda** yang berotasi sebesar `speed * dt / 1.5`.
-   - Rover patroli keluar garasi melalui titik *waypoint* (`GARAGE_OUT -> ROAD_ENTRY`), memutari pangkalan 2 putaran, lalu kembali masuk garasi dan *despawn*. Klik rover memicu klakson + *speed boost* + kamera *follow*.
-
-4. **Roket & Hopper (*Rust `enum` State Machine*):**
-   - **Roket:** `OnPad` → `Ignite (2.2s)` → `Ascend (a = 22 u/s² hingga y > 420)` → `Gone (9s)` → `Descend (14s dari y = 380 ke landasan dengan kurva ease-out 1 - (1 - t)^2.2)`.
-   - **Hopper:** `OnPad(at)` ↔ `InFlight(7s)` bergerak dari pad A ke B dengan lintasan parabola `sin(t * PI) * 46` dan efek kemiringan (*roll*).
-
-5. **Hierarki Mekanik & Gerak Periodik:**
-   - **Crane:** `Jib (rot Y)` → `Trolley (pos Z)` → `Cable (scale Y)` → `Container (pos Y, counter-rot Y)`.
-   - **Drone:** Mengorbit menara (`r = 28`, `y = B + 46 + sin(t*2.3)*4`, miring `0.25 rad`).
-   - **Radar Dishes (×2):** `Yaw (rot Y)` → `Tilt (rot X sinusoidal)`.
-   - **Mining Robot:** Mengelilingi dasar kawah (`r = 5.5`), lengan penggali berayun dan memercikkan debu.
-   - **Blinking Beacons (×4):** Mengedipkan kubus emissive di puncak menara & gantry.
+#### Mekanik Cooldown & Animasi Pekerja Membangun Ulang Base
+1. **Fase `Active`:** Struktur utuh, lampu emissive menyala normal, semua fungsi aktif.
+2. **Fase `Damaged` (`HP < 40%`):** Muncul efek asap/percikan api dari pool partikel dan indikator bar HP kuning-merah di atas modul.
+3. **Fase `Rebuilding` (`HP == 0` -> Cooldown `2–5 menit` sesuai modul):**
+   - Struktur tampil dalam kondisi rusak/puing (*collapsed/darkened mesh*) dengan timer hitung mundur `MM:SS` dan cincin progres di atasnya.
+   - **Animasi Pekerja Membangun Ulang:** `2–4` model voxel pekerja konstruksi (astronot/robot teknisi berhelm kuning-oranye) otomatis muncul mengelilingi titik modul rusak, berjalan mengitari fondasi, mengayunkan alat las, dan memancarkan partikel percikan cahaya (*spark*) ke arah bangunan.
+   - **Penting:** Pekerja rebuild bersifat **animasi visual murni** (tidak memiliki HP, tidak ditarget musuh, dan tidak memerlukan pengumpulan sumber daya).
+4. **Fase Pemulihan Selesai (`timer == 0`):** Modul terangkat/terpasang kembali secara visual dengan kilatan cahaya & efek suara, pekerja konstruksi menghilang (*despawn*), dan struktur kembali ke fase `Active` dengan HP penuh.
 
 ---
 
-### 5.5 Sistem Partikel GPU Ring-Buffer
+### 5.4 Integrasi TikTok Live Real-Time (Komentar Penonton)
 
-Seluruh efek partikel dikelola oleh **1 alokasi pool statis** (maksimal `2.600` kubus pada profil *High*, dapat diskalakan ke `1.200–1.800` pada profil *Battery Saver* mobile):
-- Alokasi menggunakan indeks *ring buffer* (`next = (next + 1) % capacity`) → **O(1)** dan **0 alokasi heap** saat simulasi berjalan.
-- Setiap partikel mendukung parameter `(pos, vel, life, max_life, size, gravity, stretch, color)`.
-- **Mode *Stretch*:** Saat `stretch > 0` (api roket & jejak meteor), kubus diarahkan sejajar vektor `vel` dan diskalakan memanjang `(s * 0.6, s * 0.6, s * stretch)`.
-- **Efek *Dust Ripple*:** Klik tanah memancarkan 40 partikel membentuk cincin simetris `cos/sin` dengan kecepatan radial `11` + gravitasi `3`.
+Aplikasi terhubung langsung ke **TikTok Live** dari HP Android/iOS tanpa perantara komputer Desktop:
 
----
-
-### 5.6 Siklus Siang/Malam, Pencahayaan, & Cuaca Dinamis
-
-- **Siklus Hari (`DAY_LEN = 240` detik):** Sudut matahari menggerakkan `DirectionalLight` dan menghitung faktor siang `day = smoothstep((dir.y + 0.05) / 0.24)`. Saat malam tiba, intensitas `PointLight` pangkalan naik otomatis agar lampu base bersinar hangat di kegelapan bulan.
-- **Hujan Meteor:** Selama durasi aktif (`22s`), meteor muncul di langit dan jatuh dengan kecepatan `260`, menyisakan jejak partikel panjang (`stretch = 9`), lalu meledak di permukaan dengan partikel debu, percikan api bergravitasi, dan `PointLight` kilatan sesaat (`flash`).
-- **Badai Debu:** Menggeser kerapatan *Exponential Fog*, mewarnai latar belakang kecokelatan, meredupkan matahari hingga 60%, dan meniupkan partikel debu dari arah barat (`vx = 28..48`).
-
----
-
-### 5.7 Audio Prosedural Murni Rust
-
-Agar tidak bergantung pada file `.wav`/`.mp3` eksternal dan tetap bekerja *offline* di Android/iOS dengan ukuran binary minimal, seluruh 7 suara disintesis di Rust menggunakan gelombang dasar & *filtered noise*:
-1. `hum` — Dengung mesin base pelan (gelombang sinus/triangle frekuensi rendah + modulasi LFO, *looping*).
-2. `click` — Klik UI & impak ringan (*short exponential-decay sine/noise burst*).
-3. `chime` — Denting *dust ripple* saat menyentuh tanah (harmonik sinus + *decay* lembut).
-4. `launch` — Deru peluncuran roket (*low-pass filtered white/pink noise* dengan *envelope* panjang).
-5. `whoosh` — Suara meteor melintas (*band-pass noise sweep* frekuensi turun).
-6. `hopper` — Semburan *thruster* hopper (*filtered noise + sub-bass pulse*).
-7. `horn` — Klakson rover & kereta (*dual-tone square/sawtooth* teredam).
+1. **Konektor Real-Time (`src/live/`):**
+   - Menggunakan library Rust berbasis WebCast WebSocket + Protobuf (`piratetok-live-rs` / `tiktok-live-rust` dengan `rustls` untuk kompatibilitas TLS murni di Android & iOS).
+   - Host cukup mengetik **`@username` TikTok** yang sedang melakukan siaran langsung di panel koneksi game.
+   - Disediakan *trait* `LiveCommentSource` yang modular agar dapat beralih mulus ke adapter fallback (`tiktoklive` / `tiktok_live_connector_rust` dengan opsi *signing key* bila suatu saat protokol TikTok berubah).
+   - **Reconnect Otomatis:** Jika koneksi seluler/Wi-Fi HP terputus sesaat, thread Tokio melakukan *exponential backoff reconnect* tanpa mengganggu jalannya frame rendering game.
+2. **Peta Perintah Komentar Penonton (Teks Komentar Saja):**
+   - **Kubu Musuh (Menyerang Pangkalan):**
+     - `!ufo` / `!alien` → Memunculkan pesawat UFO penembak laser di langit pangkalan.
+     - `!serang` / `!robot` → Memunculkan robot penyerang darat yang menuju modul terdekat.
+     - `!pembajak` / `!rovermusuh` → Memunculkan rover musuh berkecepatan tinggi di jalur jalan.
+     - `!meteor` → Menjatuhkan meteor terarah ke struktur pangkalan.
+   - **Kubu Sekutu / Bantuan (Membela Pangkalan):**
+     - `!bantu` / `!astronot` → Memunculkan astronot pembela dari Habitat untuk mencegat musuh darat.
+     - `!drone` → Memanggil drone bersenjata sementara yang mengawal struktur yang diserang.
+     - `!perbaiki` / `!repair` → Mempercepat timer cooldown *auto-rebuild* struktur yang sedang rusak beberapa detik.
+   - **Event Lingkungan:**
+     - `!badai` → Memicu badai debu yang mengurangi jarak pandang & kecepatan unit.
+     - `!blackout` → Memicu gangguan listrik singkat di reaktor.
+   - *(Daftar kata kunci perintah dapat ditambah/diubah oleh Host di pengaturan atau file konfigurasi).*
+3. **Label Nama Penonton & Perlindungan Performa:**
+   - Setiap entitas yang lahir dari komentar menampilkan **billboard nama `@username` TikTok** (dibatasi maksimal mis. 16 karakter agar rapi di layar HP).
+   - **Rate-Limiter & Antrean Adil (*Bounded Ring Queue*):** Per penonton dikenakan *cooldown* perintah (mis. `5–8 detik`) dan batas unit aktif bersamaan di arena (mis. maks `24–32` unit penonton aktif) agar GPU mobile tetap menjaga 60 FPS meski komentar masuk ratusan per detik.
 
 ---
 
-## 6. Desain Khusus Mobile (Android & iOS)
+### 5.5 Entitas Arena, Kurva, Pathfinding, & Pertempuran Infinity
 
-Mengubah diorama desktop/web menjadi game **Android dan iOS** yang nyaman dimainkan membutuhkan penyesuaian khusus pada **input, UI, grafis, dan manajemen daya**.
+1. **Kurva `Catmull-Rom` + *Arc-Length LUT*:**
+   - Jalan raya (13 titik kontrol) dan rel orbital (11 titik kontrol) disampel ulang berdasarkan panjang busur seragam untuk kereta orbital 7 gerbong, rover patroli, dan rover pembajak penonton.
+2. **Navigasi Darat (`BFS Pathfinding` + `Liang-Barsky`):**
+   - Graf navigasi 26 simpul (`NODES`) dengan uji tabrakan segmen terhadap kotak rintangan bangunan (`OBST`), digunakan oleh astronot pembela, robot penyerang penonton, dan pekerja animasi rebuild agar bergerak rapi menghindari bangunan.
+3. **Pertempuran Tanpa Kemenangan (*Infinity Loop*):**
+   - Musuh penonton bergerak ke modul pangkalan aktif terdekat dan menembakkan proyektil/serangan hingga modul rusak (masuk cooldown 2–5 menit) atau musuh dihancurkan oleh turret base / astronot / drone / tembakan langsung dari Host.
+   - Jika seluruh modul utama sedang dalam cooldown sekaligus, pangkalan masuk kondisi **"Mode Darurat"** selama beberapa detik hingga modul tercepat selesai di-rebuild oleh animasi pekerja — **tidak ada layar kekalahan maupun kemenangan** selama 24 jam penuh.
 
-### 6.1 Pemetaan Kontrol Sentuh (*Touch Gestures*) & Mobile HUD
+---
 
-| Aksi Desktop (Referensi) | Kontrol Sentuh Mobile (Android & iOS) | Perilaku Kamera / Simulasi |
-| :--- | :--- | :--- |
-| Left-Drag | **1-Jari Geser (*Drag*)** | Orbit kamera (`theta`, `phi` dibatasi `0.06..1.56 rad`) |
-| Mouse Wheel | **2-Jari Cubit (*Pinch*)** | Zoom in/out (`dist` antara `5.0..900.0`) |
-| Right/Shift-Drag | **2-Jari Geser (*Two-Finger Pan*)** | Geser target kamera di bidang pandang kamera |
-| Left-Click | **Ketuk (*Tap*, gerak < 10 px)** | Raycast: Entitas Dinamis → Hitbox → Tanah (*ripple*) |
-| Double-Click | **Ketuk Ganda (*Double-Tap*)** | Reset kamera ke sudut pandang utama |
-| Keyboard `1–9, 0` | **Drawer / Carousel Viewpoint** | Tombol cepat lompat ke sudut pandang preset / *follow* |
+### 5.6 Kontrol Host, Auto Pilot, & Tombol Pause = Save
 
-**Aturan UI Mobile:**
-- Gunakan *safe-area padding* agar HUD tidak tertutup *notch / Dynamic Island* (iOS) atau *camera cutout / navigation bar* (Android).
-- Ukuran tombol minimal **`48×48 dp`** (Android) / **`44×44 pt`** (iOS) dengan tata letak *collapsible toolbar* agar layar HP tetap lapang menampilkan diorama.
-- Pertahankan dukungan **Mouse, Trackpad, & Keyboard** (untuk iPadOS, Android tablet, dan Desktop testing).
+1. **Mode Auto Pilot (Otomatis Penuh Saat Host Santai):**
+   - **Auto-Director Kamera:** Berpindah halus (*flyTo* / *orbit tracking*) mengikuti zona dengan intensitas aksi tertinggi (struktur yang sedang diserang, meteor jatuh, kedatangan UFO penonton, atau proses workers membangun ulang modul).
+   - **Auto-Defense AI:** Menara komando, drone, rover patroli, dan roket secara otomatis menargetkan ancaman terdekat dan memprioritaskan modul yang hampir hancur.
+2. **Peran Host ("Tukang Kontrol"):**
+   - Sentuhan langsung di layar otomatis memberi kendali ke Host (atau Host dapat men-toggle saklar `AUTO PILOT ON/OFF` di HUD).
+   - Host bisa men-tap unit musuh untuk langsung menembakkan serangan pertahanan pangkalan, men-tap struktur untuk memicu aksi cepat (luncurkan roket, kirim rover, toggle lampu), mengatur batas *rate-limit* chat, atau membersihkan antrean jika diperlukan.
+3. **Tombol `PAUSE = SAVE` Persisten:**
+   - Menekan **Pause**:
+     1. Membekukan `dt` arena, AI musuh/sekutu, timer cooldown *auto-rebuild*, cuaca, dan siklus siang/malam.
+     2. Langsung melakukan **serialisasi penuh (`SaveState`)** ke penyimpanan lokal internal HP (`AppData` Android / `Library/Application Support` iOS), mencakup: HP setiap struktur, sisa timer cooldown rebuild, daftar unit aktif & pemilik komentar TikTok, posisi kamera/mode Auto Pilot, cuaca, siklus waktu hari, dan `@username` TikTok terakhir.
+   - Saat aplikasi dibuka kembali setelah ditutup atau pindah aplikasi, tombol **Resume** memuat `SaveState` terakhir secara instan sehingga sesi 24 jam bisa dilanjutkan kapan pun Host siap.
+
+---
+
+### 5.7 Partikel GPU Ring-Buffer, Siklus Siang/Malam, Cuaca, & Audio Prosedural
+
+1. **Partikel GPU Ring-Buffer:**
+   - 1 alokasi pool statis (`1.800` kubus pada profil Mobile Default; `1.000` pada Hemat Baterai) → **O(1)** tanpa alokasi heap di loop update.
+   - Mendukung mode *stretched* (api roket, laser, jejak meteor), ledakan modul, percikan api pengelasan pekerja *rebuild*, badai debu, dan *dust ripple* saat disentuh.
+2. **Siklus Siang/Malam (`240` detik) & Cuaca Dinamis:**
+   - `DirectionalLight` matahari bergerak mengelilingi diorama dengan transisi malam di mana lampu *emissive* & *point light* pangkalan menyala hangat, ditambah kejadian berkala hujan meteor dan badai debu.
+3. **7 Efek Suara Prosedural Murni Rust:**
+   - Disintesis langsung dari gelombang dasar & *filtered noise* di Rust tanpa file audio eksternal: `hum` (dengung base), `click` (UI/impak), `chime` (sentuhan tanah), `launch` (deru roket), `whoosh` (meteor), `hopper` (thruster), `horn` (klakson rover/kereta), plus variasi efek tembakan/ledakan ringan.
+
+---
+
+## 6. Desain Khusus Mobile Landscape (Android & iOS)
+
+### 6.1 Orientasi Layar Miring (Landscape), Touch Gestures, & HUD
+
+Game ini **wajib berjalan dalam orientasi Landscape (layar miring horizontal)** baik di Android maupun iOS agar bentang arena bulan terlihat lebar dan tidak sempit:
+- **Android:** `android:screenOrientation="sensorLandscape"` di `AndroidManifest.xml`.
+- **iOS:** `UIInterfaceOrientationMaskLandscape` di `Info.plist` / `AppDelegate`.
+
+| Kontrol Sentuh (Landscape) | Perilaku di Game |
+| :--- | :--- |
+| **1-Jari Geser (*Drag*)** | Orbit kamera mengelilingi arena (`theta`, `phi` `0.06..1.56 rad`) |
+| **2-Jari Cubit (*Pinch*)** | Zoom in/out (`dist` `5.0..900.0`) |
+| **2-Jari Geser (*Two-Finger Pan*)** | Geser titik fokus kamera di bidang pandang |
+| **Ketuk (*Tap*, gerak < 10 px)** | Raycast: Musuh/Unit Penonton (tembak/follow) → Struktur (aksi/status) → Tanah (*dust ripple*) |
+| **Ketuk Ganda (*Double-Tap*)** | Reset kamera ke sudut pandang utama Landscape |
+
+**Aturan HUD Landscape TikTok Live:**
+- Patuhi *safe-area padding* (menghindari *notch / Dynamic Island* dan *gesture bar* di sisi kanan/kiri/bawah layar miring).
+- **Minimalis & Bersih di Tepi Layar:**
+  - **Pojok Kiri Atas:** Status koneksi `@username` TikTok Live (indikator hijau *Connected* / jumlah komentar masuk) + ticker mini komentar perintah terbaru.
+  - **Pojok Kanan Atas:** Tombol besar **`PAUSE / SAVE`**, toggle **`AUTO PILOT`**, tombol suara, dan info ringkas kesehatan modul yang sedang *rebuild*.
+  - **Tengah Layar Bebas Halangan:** Arena pangkalan bulan tampil seluas mungkin (`≥ 85%` area layar) untuk tayangan Live TikTok.
+- Ukuran target sentuh tombol minimal **`48×48 dp`** (Android) / **`44×44 pt`** (iOS).
 
 ### 6.2 Anggaran Performa & Optimasi Baterai
 
-Perangkat mobile memiliki batas termal (*thermal throttling*) dan *memory bandwidth* lebih ketat dibanding PC:
+Karena sesi live bisa berjalan berjam-jam di HP, manajemen panas (*thermal throttling*) menjadi prioritas utama:
 
-| Parameter | Profil Desktop / High | Profil Mobile Default (Android & iOS) | Profil Hemat Baterai |
-| :--- | :--- | :--- | :--- |
-| **Shadow Map Size** | `4096 × 4096` | `2048 × 2048` (PCF/Basic) | `1024 × 1024` |
-| **Render Scale / DPR** | Hingga `2.0` | Clamp maksimal `1.5` | `1.0` |
-| **Batas Partikel Pool** | `2.600` kubus | `1.800` kubus | `1.000` kubus |
-| **Draw Calls Statis** | Digabung per `MatClass` per chunk | Digabung / di-batch ketat | Digabung / di-batch ketat |
-| **Target FPS** | 60 / VSync | 60 FPS (opsi 30 FPS di pengaturan) | 30 FPS |
+| Parameter | Profil Mobile Default (Android & iOS) | Profil Live Marathon (Hemat Baterai / Anti-Panas) |
+| :--- | :--- | :--- |
+| **Shadow Map Size** | `2048 × 2048` | `1024 × 1024` |
+| **Render Scale / DPR** | Clamp maksimal `1.5` | `1.0` |
+| **Batas Partikel Pool** | `1.800` kubus | `1.000` kubus |
+| **Maks Unit Penonton Aktif** | `32` entitas | `20` entitas |
+| **Target FPS** | 60 FPS | 30 FPS (mode live marathon) |
 
-**Tips Efisiensi Kritis di GPU Mobile:**
-- **MSAA vs Render Scale:** Di GPU tile-based mobile (Adreno, Mali, Apple GPU), MSAA 4× relatif murah atau gunakan *scale factor* `≤ 1.5` agar *fill-rate* tetap rendah dan baterai awet.
-- **Fallback OpenGL ES 3.2 di Android:** Beberapa perangkat Android lawas atau emulator memiliki driver Vulkan yang bermasalah. Konfigurasikan `wgpu` agar mencoba **Vulkan** terlebih dahulu dan otomatis fallback ke **GLES** bila inisialisasi Vulkan gagal.
-- **Zero Per-Frame Allocation:** Hindari `Vec::new()` atau alokasi `String` di dalam sistem `Update` yang berjalan 60 kali per detik; gunakan *buffer* yang sudah dialokasikan sebelumnya (*pre-allocated buffers*).
+- **Fallback OpenGL ES 3.2 di Android:** Konfigurasikan `wgpu` mencoba **Vulkan** terlebih dahulu lalu fallback otomatis ke **GLES** jika driver perangkat kurang stabil.
+- **Zero Per-Frame Allocation:** Gunakan *pre-allocated buffers* untuk *meshing*, antrean komentar TikTok, dan update partikel.
 
 ### 6.3 Manajemen Siklus Hidup Aplikasi Mobile (*Lifecycle*)
 
-Android dan iOS sering menghentikan sementara aplikasi saat pengguna berpindah aplikasi atau mengunci layar:
-- Saat menerima event **Suspend / Lost Focus / Background**:
-  1. Hentikan sementara *audio stream* (`hum` dan SFX).
-  2. Jeda akumulasi `dt` dan hentikan render surface (`wgpu` surface reconfiguration harus aman saat *resume*).
-- Saat menerima event **Resume / Regain Focus**:
-  1. Re-inisialisasi/re-konfigurasi surface layar sesuai orientasi terbaru (*Portrait / Landscape*).
-  2. Reset delta time `last_frame` agar simulasi tidak "melompat" jauh akibat selisih waktu selama aplikasi tertidur.
+- Saat aplikasi masuk **Background / Lost Focus / Panggilan Masuk**:
+  1. Otomatis picu **Pause + SaveState** agar progres tidak hilang jika OS menutup proses aplikasi di background.
+  2. Hentikan sementara *audio stream* dan bekukan `dt`.
+  3. Jaga koneksi TikTok Live tetap aman atau tutup rapi untuk *reconnect* saat kembali aktif.
+- Saat **Resume / Regain Focus**:
+  1. Re-konfigurasi *surface* `wgpu` sesuai resolusi Landscape aktif.
+  2. Reset `last_frame` agar tidak ada lompatan waktu besar, lalu tampilkan tombol **Lanjutkan (Resume)** di layar Pause yang sudah tersimpan.
 
 ---
 
-## 7. Alur Toolchain & Build Target (Tahap Implementasi)
+## 7. Alur Toolchain & Build Target (Android & iOS)
 
-> Bagian ini mendokumentasikan arsitektur *build pipeline* standar Rust modern yang akan disiapkan pada **Tahap 2 hingga Tahap 6** (belum ada skrip/kode build di repositori pada Tahap 1).
+> Pipeline build khusus **Android & iOS** yang akan diimplementasikan bertahap pada Tahap 2 hingga Tahap 6:
 
 ### Prasyarat Toolchain
-- **Rust & Cargo** (terbaru via `rustup`).
-- **Target Rust yang diperlukan:**
-  - Android: `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android` (emulator).
-  - iOS (memerlukan macOS + Xcode): `aarch64-apple-ios`, `aarch64-apple-ios-sim`.
-  - Web (opsional untuk preview cepat): `wasm32-unknown-unknown`.
+- **Rust & Cargo** via `rustup`.
+- **Target Kompilasi Mobile:**
+  - Android: `aarch64-linux-android` (perangkat modern 64-bit), `armv7-linux-androideabi`, `x86_64-linux-android`.
+  - iOS (memerlukan macOS + Xcode): `aarch64-apple-ios` (iPhone/iPad), `aarch64-apple-ios-sim`.
 
 ### Strategi Android (`GameActivity` + `cargo-ndk`)
-Pendekatan modern yang direkomendasikan adalah menggunakan **`GameActivity`** (Android Jetpack) dan **`cargo-ndk`** — bukan `cargo-apk` lama — agar kompatibel dengan Android API terbaru, manajemen *lifecycle*, dan *safe-area insets*:
-1. Rust dikompilasi menjadi shared library `libluna7.so` ke folder `android/app/src/main/jniLibs/<abi>/`.
-2. Proyek Gradle minimal di `android/` memuat `GameActivity` dan memanggil library Rust melalui `#[bevy_main]` / `android_main`.
+1. Rust dikompilasi menjadi shared library `libluna7.so` ke `android/app/src/main/jniLibs/<abi>/`.
+2. Proyek Gradle di `android/` memuat Jetpack `GameActivity` (dengan izin `INTERNET` untuk TikTok Live dan kunci layar `sensorLandscape`) lalu memanggil `#[bevy_main]`.
 
 ### Strategi iOS (Xcode + `staticlib`)
-1. Rust dikompilasi menjadi static archive `libluna7.a` untuk `aarch64-apple-ios` (perangkat) dan `aarch64-apple-ios-sim` (simulator).
-2. Proyek Xcode minimal di `ios/` menautkan `libluna7.a` serta framework sistem Apple (`Metal`, `QuartzCore`, `UIKit`, `CoreAudio`, `AudioToolbox`, `CoreMotion`, `Foundation`).
-
-### Strategi Iterasi Cepat (Desktop)
-Selama pengembangan logika game, terrain, animasi, dan shader (Tahap 2–5), seluruh pengembangan dilakukan dan diuji di Desktop (`cargo run --release`) dengan rasio layar simulasi HP (*portrait/landscape*) sebelum dikemas ke APK/IPA pada Tahap 6.
+1. Rust dikompilasi menjadi static archive `libluna7.a`.
+2. Proyek Xcode di `ios/` menautkan `libluna7.a` beserta framework Apple (`Metal`, `QuartzCore`, `UIKit`, `CoreAudio`, `AudioToolbox`, `Network`, `Foundation`) dengan orientasi terkunci Landscape.
 
 ---
 
 ## 8. Kontrak Engineering untuk Kolaborator & AI Agent
 
-Bagian ini dibuat agar setiap pengembang manusia maupun **AI coding assistant** yang melanjutkan proyek ini ke tahap berikutnya tetap konsisten:
-
 1. **Invarian Wajib:**
-   - **Pure Rust Core:** Seluruh logika simulasi, *mesher*, *noise*, kurva, *pathfinding*, dan sintesis audio berada di modul Rust murni tanpa ketergantungan skrip eksternal (JS/Python/C++ custom).
-   - **No-Panic Simulation:** Hindari `.unwrap()` / `.expect()` di *runtime loop*; tangani indeks grid/chunk dan state secara aman.
-   - **Deterministik:** Generasi dunia memakai PRNG bertipe eksplisit dengan *seed* tetap agar hasil pangkalan selalu konsisten dan mudah di-debug.
-   - **Mobile-First Constraints:** Setiap fitur grafis baru wajib mempertimbangkan kompatibilitas `wgpu` di **Vulkan, GLES3, dan Metal**, serta batas sentuh jari di layar kecil.
+   - **Pure Rust Mobile Core:** Seluruh logika arena, *mesher*, *noise*, kurva, *pathfinding*, konektor TikTok Live, serialisasi *save*, dan sintesis audio ditulis dalam Rust murni.
+   - **100% Android & iOS Only:** Jangan menambahkan target binary Desktop atau Web/WASM ke aplikasi.
+   - **Orientasi Wajib Landscape:** Semua desain kamera, UI, dan konfigurasi manifest Android/iOS harus menjaga mode layar miring (*Landscape*).
+   - **Murni Game Live Interaktif:** Seluruh dokumen, penamaan modul, dan teks UI/HUD menyebut proyek ini secara konsisten sebagai **game live interaktif** (*real-time live game*) yang kompetitif dan penuh aksi, bukan sandbox pasif.
+   - **Infinity + Pause=Save:** Tidak ada kondisi menang/kalah final; modul rusak wajib pulih via cooldown beberapa menit dengan **animasi visual pekerja**; tombol Pause wajib memicu penyimpanan persisten.
+   - **No-Panic Runtime:** Hindari `.unwrap()` / `.expect()` di loop utama maupun saat mem-parsing paket Protobuf TikTok Live.
+   - **Deterministik pada Generasi Dunia:** Pangkalan bulan memakai PRNG bertipe eksplisit dengan seed tetap (`90210`).
 
 2. **Aturan Pekerjaan Bertahap:**
    - Kerjakan **satu tahap pada satu waktu** sesuai tabel pada [Bagian 3](#3-status--roadmap-bertahap).
-   - Setiap selesai satu tahap, perbarui status checklist di `README.md` ini agar konteks proyek selalu akurat bagi manusia dan AI di sesi berikutnya.
-   - Pastikan seluruh kode dapat dikompilasi bersih (`cargo check` / `cargo clippy`) dan memiliki *unit test* untuk komponen matematika/logika kritis (chunk indexing, AO calculation, Catmull-Rom LUT, Liang-Barsky & BFS pathfinding).
+   - Setiap selesai satu tahap, perbarui status di `README.md` ini dan verifikasi `cargo check` / `cargo test --lib`.
 
 3. **Prioritas Tahap Selanjutnya (Tahap 2):**
-   - Inisialisasi `Cargo.toml`, `src/lib.rs`, `src/main.rs`.
-   - Implementasi `math.rs`, `voxel/palette.rs`, `voxel/mod.rs`, `voxel/mesher.rs`, dan `interaction/camera.rs`.
-   - Verifikasi render kubus voxel uji dengan *4-level AO*, 3 kelas material, dan kontrol orbit mulus.
+   - Inisialisasi `Cargo.toml` (`cdylib` + `staticlib` + `rlib`), `src/lib.rs`.
+   - Implementasi `math.rs`, `voxel/palette.rs`, `voxel/mod.rs`, `voxel/mesher.rs`, dan `interaction/camera.rs` (preset rasio & kamera *Landscape*).
+   - Verifikasi logika dengan unit test (`cargo test --lib`) untuk chunk indexing, 4-level AO, dan proyeksi kamera.
