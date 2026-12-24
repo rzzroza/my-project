@@ -14,7 +14,7 @@
 3. [Status & Roadmap Bertahap](#3-status--roadmap-bertahap)
 4. [Arsitektur Sistem & Struktur Proyek Target](#4-arsitektur-sistem--struktur-proyek-target)
 5. [Spesifikasi Teknis Mendalam (Human & AI Reference)](#5-spesifikasi-teknis-mendalam-human--ai-reference)
-   - [5.1 Mesin Voxel, Chunk 32³, Palet, & Ambient Occlusion](#51-mesin-voxel-chunk-32%C2%B3-palet--ambient-occlusion)
+   - [5.1 Mesin Voxel, Chunk 32x32x32, Palet, & Ambient Occlusion](#51-mesin-voxel-chunk-32x32x32-palet--ambient-occlusion)
    - [5.2 Generasi Medan (Terrain) & Ruangan Prosedural](#52-generasi-medan-terrain--ruangan-prosedural)
    - [5.3 Katalog Struktur Pangkalan & Interaksi](#53-katalog-struktur-pangkalan--interaksi)
    - [5.4 Sistem Entitas Dinamis, Kurva, Pathfinding, & State Machine](#54-sistem-entitas-dinamis-kurva-pathfinding--state-machine)
@@ -125,7 +125,7 @@ luna7/
 
 Bagian ini mendefinisikan **spesifikasi eksak** setiap subsistem sehingga pengembang manusia maupun agen AI dapat mengimplementasikan ulang perilaku `LUNA-7` dengan presisi tinggi tanpa menebak-nebak.
 
-### 5.1 Mesin Voxel, Chunk 32³, Palet, & Ambient Occlusion
+### 5.1 Mesin Voxel, Chunk 32x32x32, Palet, & Ambient Occlusion
 
 1. **Penyimpanan Chunk (`32 × 32 × 32`):**
    - Setiap chunk menyimpan array tetap `[u8; 32_768]` (32 KB) dengan indeks:
