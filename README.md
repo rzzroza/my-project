@@ -21,7 +21,7 @@
    - [5.4 Integrasi TikTok Live Real-Time (Komentar Penonton)](#54-integrasi-tiktok-live-real-time-komentar-penonton)
    - [5.5 Entitas Arena, Kurva, Pathfinding, & Pertempuran Infinity](#55-entitas-arena-kurva-pathfinding--pertempuran-infinity)
    - [5.6 Kontrol Host, Auto Pilot, & Tombol Pause = Save](#56-kontrol-host-auto-pilot--tombol-pause--save)
-   - [5.7 Partikel GPU Ring-Buffer, Siklus Siang/Malam, Cuaca, & Audio Prosedural](#57-partikel-gpu-ring-buffer-siklus-siangmalam-cuaca--audio-prosedural)
+   - [5.7 Partikel GPU Ring-Buffer, Efek Tempur, Cuaca, & Audio Prosedural](#57-partikel-gpu-ring-buffer-efek-tempur-cuaca--audio-prosedural)
 6. [Desain Khusus Mobile Landscape (Android & iOS)](#6-desain-khusus-mobile-landscape-android--ios)
    - [6.1 Orientasi Layar Miring (Landscape), Touch Gestures, & HUD](#61-orientasi-layar-miring-landscape-touch-gestures--hud)
    - [6.2 Anggaran Performa & Optimasi Baterai](#62-anggaran-performa--optimasi-baterai)
@@ -75,9 +75,9 @@ Proyek dikembangkan secara **inkremental dan terverifikasi** dalam 6 tahap:
 | :--- | :--- | :---: | :--- |
 | **Tahap 1** | **Blueprint & Spesifikasi** | 🟢 **Selesai / Verifikasi** | `README.md` komprehensif untuk game Live TikTok Infinity Android & iOS. |
 | **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | ⬜ Menunggu | `Cargo.toml` (`cdylib` + `staticlib` + `rlib`), PRNG deterministik, Noise FBM, `VoxelWorld` ($32^3$ chunk), *Culled Mesher* + 4-level AO, 3 kelas material, kamera orbit *Landscape*. |
-| **Tahap 3** | **Terrain, Ruangan, & Struktur Destructible** | ⬜ Menunggu | Heightmap $320\times 320$, 22 kawah, 13 *pads*, meja kayu, ruangan antariksa + voxel Bumi, seluruh bangunan pangkalan (dengan HP, state rusak, & rel melayang). |
-| **Tahap 4** | **Entitas, Pertempuran, & Animasi Pekerja** | ⬜ Menunggu | `Catmull-Rom` + LUT, graf BFS, entitas pangkalan + unit musuh/sekutu berlabel nama TikTok, animasi pekerja rebuild selama cooldown 2–5 menit, GPU *particle ring-buffer*. |
-| **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, & Audio** | ⬜ Menunggu | Konektor Rust **TikTok Live Real-Time** (`piratetok-live-rs` / `tiktok-live-rust` + adapter cadangan), parser perintah komentar & *rate-limiter*, **Pause = Save**, Auto Pilot kamera & pertahanan, HUD *Landscape*, 7 SFX prosedural Rust. |
+| **Tahap 3** | **Terrain, Ruangan, & Struktur Destructible** | ⬜ Menunggu | Heightmap $320\times 320$, 22 kawah, 13 *pads*, meja kayu, ruangan antariksa + voxel Bumi, seluruh bangunan pangkalan sebagai mesh modular terpisah (*Utuh* vs *Puing*) + rel melayang. |
+| **Tahap 4** | **Entitas, Pertempuran, & Animasi Pekerja** | ⬜ Menunggu | `Catmull-Rom` + LUT, graf BFS, entitas base + model musuh/sekutu berlabel nama TikTok + *spawn beam*, animasi pekerja rebuild selama cooldown 2–5 menit, GPU *particle ring-buffer* + efek tempur. |
+| **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, & Audio** | ⬜ Menunggu | Konektor Rust **TikTok Live Real-Time** (`piratetok-live-rs` / `tiktok-live-rust` + adapter cadangan), parser perintah komentar & *rate-limiter*, **Pause = Save**, Auto Pilot kamera jarak menengah & pertahanan, HUD *Landscape*, audio prosedural lengkap Rust. |
 | **Tahap 6** | **Packaging Android, iOS, & Uji Perangkat** | ⬜ Menunggu | Wrapper `android/` (`GameActivity` + Gradle + `cargo-ndk` + kunci *Landscape*), wrapper `ios/` (Xcode + `staticlib` + kunci *Landscape*), optimasi termal/baterai, uji perangkat Android & iOS nyata. |
 
 > **Catatan Status Repositori:** Saat ini repositori baru berisi **Tahap 1 (`README.md`)**. Kode sumber Rust (`Cargo.toml`, `src/`, `android/`, `ios/`) akan dibangun berurutan mulai Tahap 2 setelah `README.md` diverifikasi.
