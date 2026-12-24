@@ -20,7 +20,7 @@
    - [5.1 Storage Chunk 32x32x32 & Indexing](#51-storage-chunk-32x32x32--indexing)
    - [5.2 Pipeline Meshing, 4-Level AO, Dithering, & Diagonal Flip](#52-pipeline-meshing-4-level-ao-dithering--diagonal-flip)
    - [5.3 Pemisahan Mesh Statis Dunia vs Mesh Modular Bangunan](#53-pemisahan-mesh-statis-dunia-vs-mesh-modular-bangunan)
-   - [5.4 Tabel Palet Warna Eksak (58 Entri)](#54-tabel-palet-warna-eksak-58-entri)
+   - [5.4 Tabel Palet Warna Eksak (60 Entri)](#54-tabel-palet-warna-eksak-60-entri)
 6. [Generasi Dunia Prosedural Deterministik (`seed = 90210`)](#6-generasi-dunia-prosedural-deterministik-seed--90210)
    - [6.1 PRNG, Value Noise, & FBM](#61-prng-value-noise--fbm)
    - [6.2 Grid Terrain 320x320, 22 Kawah, 13 Pads, Jalan, Rel, & Boulders](#62-grid-terrain-320x320-22-kawah-13-pads-jalan-rel--boulders)
@@ -29,20 +29,25 @@
    - [7.1 Tabel Spesifikasi 14 Modul Pangkalan (Koordinat, HP, Cooldown)](#71-tabel-spesifikasi-14-modul-pangkalan-koordinat-hp-cooldown)
    - [7.2 Algoritma Generasi Varian Puing/Rusak Prosedural](#72-algoritma-generasi-varian-puingrusak-prosedural)
    - [7.3 State Machine Modul & Animasi Visual Pekerja Membangun Ulang](#73-state-machine-modul--animasi-visual-pekerja-membangun-ulang)
+   - [7.4 Spesifikasi Voxel Detail 14 Struktur Base](#74-spesifikasi-voxel-detail-14-struktur-base)
 8. [Integrasi TikTok Live Real-Time (Full Android & iOS)](#8-integrasi-tiktok-live-real-time-full-android--ios)
    - [8.1 Arsitektur Konektor WebCast Rust & Trait Pluggable](#81-arsitektur-konektor-webcast-rust--trait-pluggable)
    - [8.2 Katalog Perintah Komentar Penonton & Aturan Balancing](#82-katalog-perintah-komentar-penonton--aturan-balancing)
    - [8.3 Antrean Backpressure, Anti-Spam Rate Limiter, & Nameplate Pool](#83-antrean-backpressure-anti-spam-rate-limiter--nameplate-pool)
+   - [8.4 Normalisasi Komentar Unicode & Ketahanan Sesi Live](#84-normalisasi-komentar-unicode--ketahanan-sesi-live)
 9. [Desain Unit Voxel, Navigasi, Animasi, & Pertempuran Infinity](#9-desain-unit-voxel-navigasi-animasi--pertempuran-infinity)
    - [9.1 Kurva Catmull-Rom + Arc-Length LUT](#91-kurva-catmull-rom--arc-length-lut)
    - [9.2 Graf Navigasi Darat (26 Node, 10 Doors, 13 Obstacles, BFS + Liang-Barsky)](#92-graf-navigasi-darat-26-node-10-doors-13-obstacles-bfs--liang-barsky)
    - [9.3 Blueprint Model & Animasi Unit Pangkalan (9 Entitas Bawaan)](#93-blueprint-model--animasi-unit-pangkalan-9-entitas-bawaan)
    - [9.4 Blueprint Model, AI, & Animasi Unit Musuh dan Sekutu Penonton](#94-blueprint-model-ai--animasi-unit-penonton)
    - [9.5 Sistem Turret Pertahanan Base & Loop Infinity 24 Jam](#95-sistem-turret-pertahanan-base--loop-infinity-24-jam)
+   - [9.6 Blueprint Voxel Grid Eksak Unit Penonton, Turret, & Pekerja Rebuild](#96-blueprint-voxel-grid-eksak-unit-penonton-turret--pekerja-rebuild)
+   - [9.7 Tabel Parameter Tempur, Proyektil, & Hitbox Tabrakan](#97-tabel-parameter-tempur-proyektil--hitbox-tabrakan)
 10. [Spesifikasi Efek Visual (VFX), Partikel GPU, Pencahayaan, & Cuaca](#10-spesifikasi-efek-visual-vfx-partikel-gpu-pencahayaan--cuaca)
     - [10.1 Pool Partikel GPU Instanced Ring-Buffer (Zero Allocation)](#101-pool-partikel-gpu-instanced-ring-buffer-zero-allocation)
     - [10.2 Katalog Efek Tempur, Spawn Beam, Hit-Flash, & Camera Shake](#102-katalog-efek-tempur-spawn-beam-hit-flash--camera-shake)
     - [10.3 Siklus Siang/Malam 240s, Dynamic PointLights, Hujan Meteor, & Badai Debu](#103-siklus-siangmalam-240s-dynamic-pointlights-hujan-meteor--badai-debu)
+    - [10.4 Pipeline Pencahayaan, Shadow Frustum, & Material Hit-Flash Mobile wgpu](#104-pipeline-pencahayaan-shadow-frustum--material-hit-flash-mobile-wgpu)
 11. [Kontrol Host, Auto Pilot, & Tombol Pause = Save Persisten](#11-kontrol-host-auto-pilot--tombol-pause--save-persisten)
     - [11.1 Kamera Landscape, Touch Gestures, & Picking Hierarchy](#111-kamera-landscape-touch-gestures--picking-hierarchy)
     - [11.2 Auto Pilot: Auto-Director Kamera & AI Pertahanan Base](#112-auto-pilot-auto-director-kamera--ai-pertahanan-base)
@@ -54,6 +59,8 @@
     - [13.3 Siklus Hidup OS Mobile (Android & iOS Lifecycle)](#133-siklus-hidup-os-mobile-android--ios-lifecycle)
 14. [Pipeline Build & Packaging Native (Android & iOS)](#14-pipeline-build--packaging-native-android--ios)
 15. [Kontrak Engineering & Standar Mutu Kode](#15-kontrak-engineering--standar-mutu-kode)
+    - [15.1 Invarian Mutlak & Langkah Tahap 2](#151-invarian-mutlak--langkah-tahap-2)
+    - [15.2 Checklist QA & Verifikasi Ketahanan 24 Jam (Tahap 2–6)](#152-checklist-qa--verifikasi-ketahanan-24-jam-tahap-26)
 
 ---
 
@@ -90,7 +97,7 @@ Setiap tahap dikerjakan berurutan, diverifikasi dengan unit test / kompilasi, da
 | Tahap | Lingkup Pekerjaan | Kriteria Selesai (*Definition of Done*) | Status |
 | :--- | :--- | :--- | :---: |
 | **Tahap 1** | **Master Blueprint (`README.md`)** | Spesifikasi lengkap: palet, koordinat terrain, 14 modul, konektor TikTok Live, unit musuh/sekutu, animasi pekerja, VFX, Audio DSP, Pause=Save, & stabilitas 24h. | 🟢 **Selesai** |
-| **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | `Cargo.toml` (`cdylib`+`staticlib`+`rlib`), `src/lib.rs`, `math.rs`, `voxel/` ($32^3$, 58 palet, AO 4-level, *dithering*, *diagonal flip*), `camera.rs` (Landscape + touch). Lulus `cargo test --lib`. | ⬜ Menunggu |
+| **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | `Cargo.toml` (`cdylib`+`staticlib`+`rlib`), `src/lib.rs`, `math.rs`, `voxel/` ($32^3$, 60 palet, AO 4-level, *dithering*, *diagonal flip*), `camera.rs` (Landscape + touch). Lulus `cargo test --lib`. | ⬜ Menunggu |
 | **Tahap 3** | **Terrain, Ruangan, & Struktur Modular** | Terrain $320\times 320$, 22 kawah, 13 *pads*, jalan, rel, 110 batu, meja kayu, ruangan bintang + voxel Bumi, serta 14 bangunan modular (varian *Active* & *Rubble* terpisah). | ⬜ Menunggu |
 | **Tahap 4** | **Entitas, Navigasi, Tempur, & VFX Pool** | `Catmull-Rom` LUT, graf 26-node BFS + Liang-Barsky, 9 entitas base, 4 musuh + 3 sekutu penonton, *rebuild workers*, turret, *projectile/beam pools*, 1.800 partikel GPU, *hit-flash*, *camera shake*. | ⬜ Menunggu |
 | **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, HUD & Audio** | Konektor Rust `piratetok-live-rs` (+ trait cadangan), parser perintah & rate-limiter, nameplate pool, Auto Pilot kamera/pertahanan, **Pause = Save** atomik, HUD Landscape *safe-area*, 11 suara DSP Rust. | ⬜ Menunggu |
@@ -110,7 +117,7 @@ luna7/
 │   ├── math.rs                        # LcgRng (seed 90210), hash3, vnoise, fbm, smoothstep, lerp
 │   ├── voxel/
 │   │   ├── mod.rs                     # VoxelWorld (HashMap<IVec3, Chunk>), VoxModel, primitif fill/cyl/sphere
-│   │   ├── palette.rs                 # PAL[59] tabel warna eksak, dither factor, MatClass
+│   │   ├── palette.rs                 # PAL[61] tabel warna eksak (0=Air, 1..=60), dither, MatClass
 │   │   └── mesher.rs                  # Hidden face culling, 4-level AO, diagonal flip, u16/u32 mesh builder
 │   ├── world/
 │   │   ├── terrain.rs                 # Heightmap 320x320, 22 kawah, 13 pads, jalan, clearance rel, 110 batu
@@ -159,7 +166,7 @@ luna7/
 ## 5. Spesifikasi Mesin Voxel, Material, & Palet Warna Eksak
 
 ### 5.1 Storage Chunk 32x32x32 & Indexing
-- Setiap chunk menyimpan array tetap `[u8; 32_768]` (32 KB), di mana `0` adalah udara/kosong dan `1..=58` adalah indeks palet.
+- Setiap chunk menyimpan array tetap `[u8; 32_768]` (32 KB), di mana `0` adalah udara/kosong dan `1..=60` adalah indeks palet (`PAL[61]`).
 - Indexing bit-packed di dalam chunk:
   $$\text{idx}(x, y, z) = ((x \land 31) \ll 10) \mid ((y \land 31) \ll 5) \mid (z \land 31)$$
 - Konversi koordinat dunia ke koordinat chunk **wajib menggunakan pembagian Euclidean** agar koordinat negatif meja (`x, z ∈ [-184, 183]`, `y ∈ [-60, -1]`) akurat:
@@ -195,9 +202,9 @@ Setiap chunk menghasilkan maksimal 3 sub-mesh berdasarkan `MatClass`:
   2. `rubble_meshes` (Puing/Rusak: dihasilkan saat startup lewat algoritma kerusakan prosedural di Bagian 7.2)
 - **Keuntungan Vital:** Ketika sebuah bangunan hancur oleh serangan UFO penonton atau selesai di-rebuild pekerja, game **cukup menukar visibility handle mesh (`0.01 ms`)** tanpa pernah melakukan *re-mesh* chunk tanah!
 
-### 5.4 Tabel Palet Warna Eksak (58 Entri)
+### 5.4 Tabel Palet Warna Eksak (60 Entri)
 
-Indeks `0` adalah kosong (*Air*). Entri `1..=49` identik dengan palet inti LUNA-7; entri `50..=58` adalah tambahan khusus unit musuh, sekutu, puing, dan pengelasan:
+Indeks `0` adalah kosong (*Air*). Entri `1..=51` identik dengan palet inti LUNA-7; entri `52..=60` adalah tambahan khusus puing, unit musuh, sekutu, dan percikan las:
 
 | ID | Konstanta | Hex RGB | Dither | MatClass | Penggunaan |
 |---:| :--- | :--- |---:| :--- | :--- |
@@ -260,6 +267,7 @@ Indeks `0` adalah kosong (*Air*). Entri `1..=49` identik dengan palet inti LUNA-
 | 57 | `ENEMY_VISOR` | `0xFF2442` | `0.00` | `Emissive` | Visor & meriam menyala merah musuh |
 | 58 | `ALLY_GLOW` | `0x38FFBE` | `0.00` | `Emissive` | Aksen menyala sekutu & turret base |
 | 59 | `BUILDER_VEST` | `0xFFB82E` | `0.04` | `Opaque` | Helm & rompi kuning-oranye pekerja rebuild |
+| 60 | `WELD_ARC` | `0xD8FBFF` | `0.00` | `Emissive` | Busur cahaya & percikan las putih-biru pekerja |
 
 ---
 
@@ -366,6 +374,23 @@ Setiap modul menjalankan mesin status eksplisit:
      - `rubble_meshes` diganti kembali ke `active_meshes` dengan **Animasi *Rise-Up* (`1.8s`)**: skala vertikal `scale.y` & posisi bergerak dengan kurva *ease-out* dari `-35%` ketinggian ke `0` + gelombang debu melingkar + kilatan cahaya biru-putih + suara `chime` naik.
      - HP pulih ke `100%` (`Active`).
 
+### 7.4 Spesifikasi Voxel Detail 14 Struktur Base
+Setiap modul dibangun deterministik sebagai `VoxModel` independen di atas ketinggian dasar `B = 14` (kecuali lantai tambang `B - 9 = 5`):
+1. **Habitat Cluster:** 4 kubah `GLASS` berusuk `WHITE` dengan cincin pada `50%` & `85%` tinggi kubah, inti lampu `LWARM`, lampu puncak `LWHITE`/`LRED`, airlock `WHITE`/`DARK` + `LBLUE`, dan 3 terowongan penghubung `r = 3` beratap strip `LCYAN`.
+2. **Command Tower:** Fondasi `17×6×17` berstrip `LBLUE`, 4 pilar sudut, kolom inti silinder `r = 3` hingga `B + 34`, dek observasi silinder `r = 8..9` pada `B + 35..42` berkaca `LBLUE`, antena `B + 43..52`, puncak beacon merah kedip di `(10.5, B+53.5, -9.5)`.
+3. **Greenhouses (×3):** Silinder setengah lengkung `hl = 13, r = 5` berusuk `WHITE` tiap `4` voxel + kaca `GGLASS`, bedengan `SOIL` dengan tanaman `LEAF`/`LEAF_D`, serta strip lampu `LMAG` (`0xFF5CE6`) dinamis di puncak atap yang dapat di-toggle.
+4. **Rover Garage:** Bangunan `[-30..10, 108..128]` tinggi `12`, 3 gerbang masuk (`x = -24, -12, 0`), garis peringatan `YELLOW`/`DARK` pada `y = B + 8`, antena atap + beacon `LRED`.
+5. **Launch Pad & Gantry:** Landasan lingkaran `r = 26` (`CONC`/`CONC_L`, target `YELLOW`, cincin `LWHITE` 24 titik), lubang buang asap pusat, dan menara gantry rangka `RED` di `(132, -70)` setinggi `43` voxel + lengan akses `LMETAL` + beacon `LWHITE`.
+6. **Hopper Pads A & B:** Landasan lingkaran `r = 9` bermarka huruf `"H"` warna `YELLOW` dikelilingi 8 lampu perimeter `LBLUE`.
+7. **Propellant Farm:** 6 tangki silinder (`x ∈ {63, 74, 85}`, `z ∈ {-110, -94}`) berujung kubah `r = 3`, sabuk bergantian `BLUE`/`ORANGE`, lampu atas `LGREEN`, dan jaringan pipa `PIPE` menuju Launch Pad.
+8. **Solar Farm:** Grid `4×6` panel surya miring (`SOLAR`/`SOLAR_L`) + jalur pipa `PIPE` + 2 tiang lampu.
+9. **Fission Reactor:** Bangunan utama `(-112, 102)` dengan menara inti `r = 5` bersinar `LBLUE_D` berdenyut (`1 + 0.35 * sin(t * 3)`), 4 panel radiator `WHITE`/`RED`/`LORANGE` di `x = -137`, dan jaringan pipa pendingin.
+10. **Regolith Plant & Mining Crater:** Pabrik `[-52..-30, -114..-96]` + silo + cerobong `B + 28` (`LORANGE`), konveyor miring dari bibir kawah `(-72, -90)` ke atap pabrik, gantry pemuatan di atas rel `y = 31..33`, dan kawah tambang `(-95, -85)` di kedalaman `B - 9`.
+11. **Container Yards (×2) & Crane:** Tumpukan peti kemas acak deterministik (7 warna `CONT`), ditambah **Tower Crane** di `(120, 14, 90)` setinggi `32` voxel dengan `jib`, `trolley`, `cable`, dan peti kemas `TEAL` bergerak terus-menerus.
+12. **Transit Station:** Stasiun selatan `[-18..15, 140..146]` setinggi `23` voxel dengan strip lampu `LYELLOW` & tiang `LWHITE`.
+13. **Orbital Rail Loop & Street Strips:** Rel melayang `y = 29..30` bertepi `LCYAN` tiap 6 langkah dan pilar `PYLON` tiap 13 langkah; lampu jalan `LBLUE` tiap 9 langkah + 12 tiang lampu (`mast`) & 14 peti logistik di plaza.
+14. **Perimeter Turrets (×2):** Dudukan beton `5×3×5` warna `CONC`/`DARK` + leher berputar `METAL` + laras kembar `LMETAL` berujung `ALLY_GLOW` di pos Utara `(35, 14, -68)` dan pos Barat `(-72, 14, 65)`.
+
 ---
 
 ## 8. Integrasi TikTok Live Real-Time (Full Android & iOS)
@@ -419,6 +444,11 @@ Agar HP Android/iOS tidak pernah *drop FPS* atau kehabisan memori meskipun ratus
 2. **Per-Viewer Cooldown Map (`LruMap` maks `2.048` entri):** Menyimpan `last_command_time` tiap `viewer_id`. Map berkapasitas tetap (*fixed-capacity ring/LRU*) sehingga pemakaian RAM tidak pernah membesar walaupun 100.000 penonton unik ikut berkomentar selama 24 jam!
 3. **Global Spawn Cap (`MAX_VIEWER_UNITS = 32` pada Balanced, `20` pada Marathon):** Jika arena sudah penuh `32` unit penonton, perintah baru dari chat masuk ke *waiting queue* berdurasi singkat (`max_wait = 10s`) dan muncul segera begitu ada unit musuh/sekutu yang kalah atau habis masa aktifnya.
 4. **Fixed Nameplate Pool (`32` slot UI):** Nameplate nama `@username` di atas kepala unit tidak membuat entitas teks atau tekstur GPU baru per komentar. Game menggunakan **32 slot UI/text pre-allocated** yang diproyeksikan ke koordinat layar 2D (`camera.world_to_viewport`), lalu cukup di-assign teks & warna badge kubu (**Merah `#FF3B4E`** untuk Musuh, **Hijau-Toska `#2EFFB2`** untuk Sekutu).
+
+### 8.4 Normalisasi Komentar Unicode & Ketahanan Sesi Live
+- **Sanitasi Teks Komentar:** Spasi berlebih, emoji, dan karakter kontrol dibersihkan aman pada batas *UTF-8 char* (`chars().take(16)`) tanpa pernah memotong di tengah multi-byte UTF-8 (anti-panic). Nama yang kosong setelah sanitasi diganti `"@viewer"`.
+- **Fallback Glyph Font Mobile:** UI memakai font dengan dukungan ASCII + Latin lengkap; karakter non-Latin/emoji langka yang tidak ada di glyph atlas diabaikan atau diganti aman agar tidak memicu pembengkakan *glyph texture atlas* selama 24 jam.
+- **Deteksi Sesi Live Berakhir/Restart:** Jika streamer TikTok mematikan live sebentar lalu menyalakan live ulang dengan `@username` sama, konektor otomatis mendeteksi status `RoomEnded` dan polling ringan tiap `15s` untuk kembali tersambung otomatis begitu siaran baru aktif.
 
 ---
 
@@ -477,6 +507,31 @@ Setiap unit yang lahir dari komentar TikTok membawa komponen `ViewerOwner { disp
   - Tidak ada skor pemenang dan tidak ada kondisi akhir permainan.
   - Jika seluruh modul pangkalan kebetulan rusak bersamaan, pangkalan masuk **"Mode Darurat"** singkat (lampu merah berkedip di menara) hingga modul pertama dengan sisa cooldown terpendek selesai dibangun ulang pekerja visual — lalu pangkalan bangkit kembali secara otomatis!
 
+### 9.6 Blueprint Voxel Grid Eksak Unit Penonton, Turret, & Pekerja Rebuild
+1. **UFO Penonton (`11×5×11`, pivot tengah bawah):**
+   - Piringan utama cakram `r = 5` (`y = 1..2`, `UFO_HULL`), cincin bawah 8 voxel neon `UFO_GLOW` (`y = 0`, radius `4`), kubah kokpit atas `r = 2.5` (`y = 3..4`, `GLASS`), proyektor tengah bawah `(0, 0, 0)` warna `ENEMY_VISOR`.
+2. **Raider Bot (`5×8×4`, 4-Frame Pre-Built):**
+   - Kaki `[-1,0..2]` & `[1,0..2]` dengan 4 frame animasi langkah/tembak identik struktur kaki Astronot; torso `[-1..1, 3..5, -1..1]` (`ENEMY_ARMOR`) + pelat bahu `ENEMY_RED`; kepala `[-1..1, 6..7, 0..1]` bervisor garis `ENEMY_VISOR`; lengan kanan memegang laras meriam memanjang 2 voxel ke depan (`z = +2`) di `Frame 3 (Shoot)`.
+3. **Hijacker Rover (`5×6×7` + 4 Roda):**
+   - Sasis `ENEMY_ARMOR` + pelat samping `ENEMY_RED` + kaca depan gelap + lampu depan `ENEMY_VISOR` + 2 blok sirine atap (`(-1, 5, 0)` & `(1, 5, 0)`) yang materialnya bergantian `LRED` / `LBLUE_D` setiap `0.16s`.
+4. **Rebuild Worker (`5×8×4`, 2-Frame Pengelasan):**
+   - Badan astronot teknisi `WHITE`/`BUILDER_VEST` (`0xFFB82E`), visor `VISOR`, lengan kanan mengangkat batang alat las `METAL` berujung `WELD_ARC` yang mengayun maju-mundur pada `Frame A`/`Frame B` (`6 Hz`).
+5. **Defense Turret (`5×6×5` Base + Head Pivot):**
+   - Child node `Head` berotasi `Yaw` tak terbatas & `Pitch ∈ [-0.25, 1.15] rad` pada kecepatan maksimum `3.2 rad/s`, dilengkapi laras kembar `LMETAL` sepanjang `5` voxel dengan ujung emisi `ALLY_GLOW`.
+
+### 9.7 Tabel Parameter Tempur, Proyektil, & Hitbox Tabrakan
+
+| Penembak | Kecepatan Bolt | Damage | Jarak Max | Cooldown Tembak | Warna Emisi Bolt | Radius Hitbox Target |
+| :--- |---:|---:|---:|---:| :--- |---:|
+| **UFO Penonton** | `55 u/s` | `16` | `55` | `2.0s` | `UFO_GLOW (0xB84DFF)` | `r = 5.5` |
+| **Raider Bot** | `45 u/s` | `10` | `28` | `1.4s` | `ENEMY_VISOR (0xFF2442)` | `r = 2.5` |
+| **Hijacker Rover** | `50 u/s` | `12` | `38` | `1.6s` | `LRED (0xFF4040)` | `r = 4.0` |
+| **Meteor Terarah** | `260 u/s` | `45` (AoE `r=14`) | — | — | `LYELLOW (0xFFE066)` | Titik impak |
+| **Astronot Pembela** | `52 u/s` | `14` | `26` | `1.1s` | `ALLY_GLOW (0x38FFBE)` | `r = 2.2` |
+| **Guardian Drone** | `62 u/s` | `10` | `48` | `0.7s` | `LBLUE (0x63D8FF)` | `r = 2.5` |
+| **Defense Turret** | `75 u/s` | `18` | `85` | `1.2s` (`1.68s` blackout) | `LCYAN (0x2EF1E0)` | — (modul HP) |
+| **Klik Serang Host** | `90 u/s` | `35` | `180` | `0.4s` | `LWHITE (0xFFFFFF)` | Prioritas musuh |
+
 ---
 
 ## 10. Spesifikasi Efek Visual (VFX), Partikel GPU, Pencahayaan, & Cuaca
@@ -508,6 +563,14 @@ Setiap unit yang lahir dari komentar TikTok membawa komponen `ViewerOwner { disp
 - Matahari (`DirectionalLight`) berotasi penuh; faktor siang `day = smoothstep((dir.y + 0.05) / 0.24)`. Saat malam tiba, intensitas `PointLight` pangkalan naik `0.35 → 1.40` agar bangunan bersinar hangat kontras dengan efek laser & percikan api.
 - **Planet Bumi:** Terbit dan tenggelam seiring fase hari (`y = 8 + 150 * max(0, sin((phase + 0.42)*2π))`) dan berotasi perlahan.
 - **Hujan Meteor & Badai Debu:** Dapat terjadi otomatis berkala (atau lewat `!meteor` / `!badai` / tombol Host). Badai debu menggeser kerapatan `FogExp2` (`0 → 0.0036`), mewarnai langit kecokelatan, meredupkan matahari 60%, dan meniup partikel debu dari arah barat (`vx = 28..48`).
+
+### 10.4 Pipeline Pencahayaan, Shadow Frustum, & Material Hit-Flash Mobile `wgpu`
+- **DirectionalLight (Matahari):** Frustum bayangan ortografik `[-215..215, -215..215]`, `near = 50.0`, `far = 1300.0`, `shadow_depth_bias = 0.0006`, `shadow_normal_bias = 0.7`, menargetkan titik `(0, 10, 0)` pada radius orbit `520`.
+- **Hemisphere / Ambient Fill:** Interpolasi warna langit dari malam `(0.45, 0.55, 1.0)` ke siang `(0.56, 0.70, 1.0)` dengan intensitas `0.16 → 0.66`.
+- **14 PointLight Pre-Allocated (Nol Spawn Lampu Dinamis Saat Runtime):**
+  - `10` lampu struktur tetap (Command Tower, Habitat, Garage, Launch Pad, Solar Farm, Reactor, Regolith Plant, Mining Crater, Transit Station, + `1` flash ledakan bersama `range = 60` yang dipindah-pindahkan posisinya) + `3` lampu grow-light rumah kaca (`0xFF5CE6`, `range = 26`).
+  - Pembatasan ketat maks `14` PointLight sekaligus menjaga performa fragment shader di GPU tile-based Android & iOS.
+- **Zero-Alloc Hit-Flash Material:** Saat startup, siapkan `1` handle `StandardMaterial` khusus *Hit-Flash* (`emissive = LinearRgba::rgb(4.0, 1.2, 1.2)`). Saat entitas terkena tembakan, cukup ganti handle materialnya selama `0.12s` lalu kembalikan ke handle semula — nol alokasi material baru!
 
 ---
 
@@ -637,7 +700,9 @@ Tidak ada build Desktop atau Web — target kompilasi Rust difokuskan murni ke m
 
 ---
 
-## 15. Kontrak Engineering untuk Kolaborator & AI Agent
+## 15. Kontrak Engineering & Standar Mutu Kode
+
+### 15.1 Invarian Mutlak & Langkah Tahap 2
 
 1. **Invarian Mutlak:**
    - **100% Pure Rust Core, 100% Android & iOS:** Dilarang menambah target binary Desktop maupun Web/WASM.
@@ -651,3 +716,10 @@ Tidak ada build Desktop atau Web — target kompilasi Rust difokuskan murni ke m
    - Menyiapkan toolchain Rust di lingkungan kerja (`rustc`/`cargo`).
    - Membuat `Cargo.toml` (`cdylib` + `staticlib` + `rlib`), `src/lib.rs`, `src/config.rs`, `src/math.rs`, `src/voxel/palette.rs`, `src/voxel/mod.rs`, `src/voxel/mesher.rs`, dan `src/interaction/camera.rs`.
    - Memverifikasi seluruh logika Tahap 2 dengan unit test sebelum melangkah ke Tahap 3.
+
+### 15.2 Checklist QA & Verifikasi Ketahanan 24 Jam (Tahap 2–6)
+- **Tahap 2 (Mesin Voxel & Kamera):** Uji unit indeks chunk koordinat negatif (`div_euclid`/`rem_euclid`), uji `ao[k]` sudut cekung vs cembung, uji diagonal quad flip, uji batas zoom/pitch kamera Landscape.
+- **Tahap 3 (Dunia & 14 Modul):** Verifikasi jumlah voxel dunia (`~1.5–2 juta` voxel awal sebelum culling), verifikasi 22 kawah bebas tabrakan pad/jalan, verifikasi swap instan `active_meshes` ↔ `rubble_meshes` tanpa *re-mesh* terrain.
+- **Tahap 4 (Tempur, Pekerja, & VFX):** Uji 26-node BFS menemukan jalur bebas tabrakan terhadap 13 `OBST`, uji cooldown rebuild modul 0 → animasi pekerja muncul → timer 0 → modul *rise-up* pulih tanpa crash, uji ring-buffer partikel/proyektil di batas penuh tidak bocor memori.
+- **Tahap 5 (Live TikTok, Pause=Save, Audio):** Uji stress parser dengan 1.000 komentar campuran ASCII/Unicode/emoji/spam berturut-turut, uji disconnect/reconnect WebSocket saat jaringan putus, uji **Pause = Save → tutup app paksa → Resume** memulihkan 100% sisa cooldown & HP modul, uji 16-voice audio limiter tanpa clipping.
+- **Tahap 6 (Android & iOS Endurance):** Uji APK (`Vulkan` & `GLES3`) dan IPA (`Metal`) dalam mode **Live Marathon** terkunci Landscape selama sesi panjang: pastikan pertumbuhan RAM `< 2 MB/jam`, suhu stabil tanpa drop di bawah target FPS, dan izin `INTERNET` + `keepScreenOn` aktif.
