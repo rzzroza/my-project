@@ -164,6 +164,7 @@ Bagian ini mendefinisikan **spesifikasi eksak** setiap subsistem sehingga pengem
    - **Color Dithering:** Kalikan warna dasar dengan `1.0 + (hash3(x, y, z) - 0.5) * 2.0 * dither` dan faktor AO.
    - **Diagonal Quad Flip:** Flip indeks segitiga berdasarkan perbandingan `ao[0] + ao[2] >= ao[1] + ao[3]` untuk menghindari artefak bayangan miring.
    - **Index Buffer Mobile:** Gunakan `u16` jika vertex `<= 65_535`, dan `u32` jika lebih besar.
+   - **Pemisahan Mesh per Modul (*Modular Building Swap*):** Medan bulan, jalan, rel, dan meja kayu di-mesh ke chunk statis global, sedangkan setiap struktur utama pangkalan dibangun sebagai `VoxModel` terpisah (varian **Utuh** & varian **Puing/Rusak**). Saat modul hancur atau selesai *rebuild*, hanya mesh modul tersebut yang ditukar instan tanpa memicu *re-mesh* seluruh dunia.
 
 ---
 
@@ -204,13 +205,13 @@ Setiap struktur utama pangkalan memiliki **integritas (HP)**, dapat diserang mus
 | **Transit Station & Orbital Rail** | Jalur kereta 7 gerbong nonstop mengelilingi pangkalan | Kereta melambat/berhenti darurat di stasiun jika stasiun rusak (`2 menit`) | Fokus stasiun / *express mode* |
 
 #### Mekanik Cooldown & Animasi Pekerja Membangun Ulang Base
-1. **Fase `Active`:** Struktur utuh, lampu emissive menyala normal, semua fungsi aktif.
-2. **Fase `Damaged` (`HP < 40%`):** Muncul efek asap/percikan api dari pool partikel dan indikator bar HP kuning-merah di atas modul.
+1. **Fase `Active`:** Struktur memakai mesh utuh, lampu emissive menyala normal, semua fungsi aktif.
+2. **Fase `Damaged` (`HP < 40%`):** Muncul efek asap hitam naik terus, percikan listrik konslet (*spark*), dan indikator bar HP kuning-merah di atas modul.
 3. **Fase `Rebuilding` (`HP == 0` -> Cooldown `2–5 menit` sesuai modul):**
-   - Struktur tampil dalam kondisi rusak/puing (*collapsed/darkened mesh*) dengan timer hitung mundur `MM:SS` dan cincin progres di atasnya.
-   - **Animasi Pekerja Membangun Ulang:** `2–4` model voxel pekerja konstruksi (astronot/robot teknisi berhelm kuning-oranye) otomatis muncul mengelilingi titik modul rusak, berjalan mengitari fondasi, mengayunkan alat las, dan memancarkan partikel percikan cahaya (*spark*) ke arah bangunan.
+   - Struktur ditukar ke varian mesh rusak/puing (*collapsed/darkened*) dengan timer hitung mundur `MM:SS` dan cincin progres di atasnya.
+   - **Animasi Pekerja Membangun Ulang:** `2–4` model voxel pekerja konstruksi (astronot/robot teknisi berhelm kuning-oranye) otomatis muncul mengelilingi titik modul rusak, berjalan mengitari fondasi, mengayunkan alat las, dan memancarkan partikel percikan las biru-oranye (`spark`) ke arah bangunan.
    - **Penting:** Pekerja rebuild bersifat **animasi visual murni** (tidak memiliki HP, tidak ditarget musuh, dan tidak memerlukan pengumpulan sumber daya).
-4. **Fase Pemulihan Selesai (`timer == 0`):** Modul terangkat/terpasang kembali secara visual dengan kilatan cahaya & efek suara, pekerja konstruksi menghilang (*despawn*), dan struktur kembali ke fase `Active` dengan HP penuh.
+4. **Fase Pemulihan Selesai (`timer == 0`):** Modul terangkat naik secara visual (*rise-up animation*) disertai kilatan cahaya (*flash*) & efek suara, pekerja konstruksi menghilang (*despawn*), dan struktur kembali memakai mesh `Active` dengan HP penuh.
 
 ---
 
@@ -237,8 +238,9 @@ Aplikasi terhubung langsung ke **TikTok Live** dari HP Android/iOS tanpa peranta
      - `!badai` → Memicu badai debu yang mengurangi jarak pandang & kecepatan unit.
      - `!blackout` → Memicu gangguan listrik singkat di reaktor.
    - *(Daftar kata kunci perintah dapat ditambah/diubah oleh Host di pengaturan atau file konfigurasi).*
-3. **Label Nama Penonton & Perlindungan Performa:**
-   - Setiap entitas yang lahir dari komentar menampilkan **billboard nama `@username` TikTok** (dibatasi maksimal mis. 16 karakter agar rapi di layar HP).
+3. **Efek Spawn Beam, Label Nama Penonton, & Perlindungan Performa:**
+   - **Spawn Beam & Notifikasi:** Setiap unit baru penonton muncul disertai kilatan cahaya vertikal singkat (*spawn beam*) + ticker ringan di pojok layar agar penonton melihat langsung perintahnya masuk arena.
+   - **Label `@username` Kontras Tinggi:** Billboard nama akun TikTok (maks ~16 karakter, huruf tebal berbingkai gelap) tampil di atas unit dengan warna badge kubu (**Merah = Musuh**, **Biru/Hijau = Sekutu**) agar tetap terbaca jelas setelah kompresi video Live TikTok.
    - **Rate-Limiter & Antrean Adil (*Bounded Ring Queue*):** Per penonton dikenakan *cooldown* perintah (mis. `5–8 detik`) dan batas unit aktif bersamaan di arena (mis. maks `24–32` unit penonton aktif) agar GPU mobile tetap menjaga 60 FPS meski komentar masuk ratusan per detik.
 
 ---
@@ -247,9 +249,14 @@ Aplikasi terhubung langsung ke **TikTok Live** dari HP Android/iOS tanpa peranta
 
 1. **Kurva `Catmull-Rom` + *Arc-Length LUT*:**
    - Jalan raya (13 titik kontrol) dan rel orbital (11 titik kontrol) disampel ulang berdasarkan panjang busur seragam untuk kereta orbital 7 gerbong, rover patroli, dan rover pembajak penonton.
-2. **Navigasi Darat (`BFS Pathfinding` + `Liang-Barsky`):**
+2. **Model & Animasi Unit Penonton + Pertahanan:**
+   - **UFO Penonton (`!ufo`):** Piring terbang voxel melayang (*hover bobbing* + rotasi pelan) dengan cincin lampu neon ungu/hijau serta **sinar laser/*tractor beam*** dari udara ke target.
+   - **Robot Penyerang (`!serang`):** Model voxel 4-frame merah-hitam dengan visor menyala merah, animasi langkah, dan lengan senjata berayun saat menembak.
+   - **Rover Pembajak (`!pembajak`):** Rover gelap-merah dengan sirine berkedip merah-biru dan jejak asap gelap sepanjang jalan lingkar.
+   - **Unit Pangkalan & Sekutu:** Astronot 4-frame (berdiri, langkah kiri/kanan, melambai), Rover patroli 4-roda berputar, Drone pengawal, Kereta orbital 7 gerbong nonstop, Roket & Hopper, Tower Crane, 2 Radar, dan Robot Penambang.
+3. **Navigasi Darat (`BFS Pathfinding` + `Liang-Barsky`):**
    - Graf navigasi 26 simpul (`NODES`) dengan uji tabrakan segmen terhadap kotak rintangan bangunan (`OBST`), digunakan oleh astronot pembela, robot penyerang penonton, dan pekerja animasi rebuild agar bergerak rapi menghindari bangunan.
-3. **Pertempuran Tanpa Kemenangan (*Infinity Loop*):**
+4. **Pertempuran Tanpa Kemenangan (*Infinity Loop*):**
    - Musuh penonton bergerak ke modul pangkalan aktif terdekat dan menembakkan proyektil/serangan hingga modul rusak (masuk cooldown 2–5 menit) atau musuh dihancurkan oleh turret base / astronot / drone / tembakan langsung dari Host.
    - Jika seluruh modul utama sedang dalam cooldown sekaligus, pangkalan masuk kondisi **"Mode Darurat"** selama beberapa detik hingga modul tercepat selesai di-rebuild oleh animasi pekerja — **tidak ada layar kekalahan maupun kemenangan** selama 24 jam penuh.
 
@@ -258,7 +265,7 @@ Aplikasi terhubung langsung ke **TikTok Live** dari HP Android/iOS tanpa peranta
 ### 5.6 Kontrol Host, Auto Pilot, & Tombol Pause = Save
 
 1. **Mode Auto Pilot (Otomatis Penuh Saat Host Santai):**
-   - **Auto-Director Kamera:** Berpindah halus (*flyTo* / *orbit tracking*) mengikuti zona dengan intensitas aksi tertinggi (struktur yang sedang diserang, meteor jatuh, kedatangan UFO penonton, atau proses workers membangun ulang modul).
+   - **Auto-Director Kamera (Jarak Menengah Landscape):** Berpindah halus (*flyTo* / *orbit tracking* pelan di jarak menengah `dist ~70–130`, lebih dekat dibanding view overview `214`) mengikuti zona dengan intensitas aksi tertinggi (struktur yang sedang diserang, meteor jatuh, kedatangan UFO penonton, atau proses pekerja membangun ulang modul) agar aksi terlihat besar & jelas di layar HP.
    - **Auto-Defense AI:** Menara komando, drone, rover patroli, dan roket secara otomatis menargetkan ancaman terdekat dan memprioritaskan modul yang hampir hancur.
 2. **Peran Host ("Tukang Kontrol"):**
    - Sentuhan langsung di layar otomatis memberi kendali ke Host (atau Host dapat men-toggle saklar `AUTO PILOT ON/OFF` di HUD).
@@ -271,15 +278,16 @@ Aplikasi terhubung langsung ke **TikTok Live** dari HP Android/iOS tanpa peranta
 
 ---
 
-### 5.7 Partikel GPU Ring-Buffer, Siklus Siang/Malam, Cuaca, & Audio Prosedural
+### 5.7 Partikel GPU Ring-Buffer, Efek Tempur, Cuaca, & Audio Prosedural
 
-1. **Partikel GPU Ring-Buffer:**
+1. **Partikel GPU Ring-Buffer & Efek Visual Tempur:**
    - 1 alokasi pool statis (`1.800` kubus pada profil Mobile Default; `1.000` pada Hemat Baterai) → **O(1)** tanpa alokasi heap di loop update.
-   - Mendukung mode *stretched* (api roket, laser, jejak meteor), ledakan modul, percikan api pengelasan pekerja *rebuild*, badai debu, dan *dust ripple* saat disentuh.
+   - **Efek Bawaan & Tempur:** api roket, laser/proyektil *emissive* memanjang (*stretched*), kilatan moncong (*muzzle flash*), ledakan puing voxel bergravitasi + *PointLight flash*, percikan api pengelasan pekerja *rebuild*, gelombang cincin *power surge* energi biru, badai debu, dan *dust ripple* 40 partikel saat disentuh.
+   - **Hit-Flash & Camera Shake:** Kedip putih/merah sesaat pada unit/modul yang tertembak serta getaran kamera mikro (*camera shake*) saat modul hancur atau meteor besar menghantam tanah.
 2. **Siklus Siang/Malam (`240` detik) & Cuaca Dinamis:**
    - `DirectionalLight` matahari bergerak mengelilingi diorama dengan transisi malam di mana lampu *emissive* & *point light* pangkalan menyala hangat, ditambah kejadian berkala hujan meteor dan badai debu.
-3. **7 Efek Suara Prosedural Murni Rust:**
-   - Disintesis langsung dari gelombang dasar & *filtered noise* di Rust tanpa file audio eksternal: `hum` (dengung base), `click` (UI/impak), `chime` (sentuhan tanah), `launch` (deru roket), `whoosh` (meteor), `hopper` (thruster), `horn` (klakson rover/kereta), plus variasi efek tembakan/ledakan ringan.
+3. **Audio Prosedural 100% Murni Rust:**
+   - Disintesis langsung dari gelombang dasar & *filtered noise* di Rust tanpa file `.wav`/`.mp3` eksternal: `hum` (dengung base), `click` (UI/impak), `chime` (sentuhan tanah), `launch` (deru roket), `whoosh` (meteor), `hopper` (thruster), `horn` (klakson rover/kereta), plus efek tempur (`laser`, `explosion`, `weld_spark`, `alarm`).
 
 ---
 
