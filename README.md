@@ -6,7 +6,7 @@
 > - **Platform Target:** **Android (Vulkan / OpenGL ES 3.2)** · **iOS (Metal)** *(100% Mobile-Only · Tanpa Desktop · Tanpa Web/WASM)*
 > - **Orientasi Layar:** **Wajib Landscape (Layar Miring Horizontal `16:9` / `19.5:9`)**
 > - **Loop Permainan:** **TikTok Live Interactive Infinity (24 Jam Nonstop · Tanpa Kondisi Menang/Tamat)**
-> - **Status Proyek:** **Tahap 1 — Master Blueprint & Engineering Specification (`README.md`)**
+> - **Status Proyek:** **Tahap 2 — Fondasi Rust Mobile, Mesin Voxel, & Kamera Landscape (Menunggu Verifikasi CI)**
 
 ---
 
@@ -97,10 +97,10 @@ Setiap tahap dikerjakan berurutan, diverifikasi dengan unit test / kompilasi, da
 | Tahap | Lingkup Pekerjaan | Kriteria Selesai (*Definition of Done*) | Status |
 | :--- | :--- | :--- | :---: |
 | **Tahap 1** | **Master Blueprint (`README.md`)** | Spesifikasi lengkap: palet, koordinat terrain, 14 modul, konektor TikTok Live, unit musuh/sekutu, animasi pekerja, VFX, Audio DSP, Pause=Save, & stabilitas 24h. | 🟢 **Selesai** |
-| **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | `Cargo.toml` (`cdylib`+`staticlib`+`rlib`), `src/lib.rs`, `math.rs`, `voxel/` ($32^3$, 60 palet, AO 4-level, *dithering*, *diagonal flip*), `camera.rs` (Landscape + touch). Lulus `cargo test --lib`. | ⬜ Menunggu |
+| **Tahap 2** | **Fondasi Rust Mobile & Mesin Voxel** | `Cargo.toml` (`cdylib`+`staticlib`+`rlib`), `src/lib.rs`, `math.rs`, `voxel/` ($32^3$, 60 palet, AO 4-level, *dithering*, *diagonal flip*), `camera.rs` (Landscape + touch). Lulus `cargo test --lib`. | 🟡 **Kode Lengkap · Menunggu Verifikasi CI** |
 | **Tahap 3** | **Terrain, Ruangan, & Struktur Modular** | Terrain $320\times 320$, 22 kawah, 13 *pads*, jalan, rel, 110 batu, meja kayu, ruangan bintang + voxel Bumi, serta 14 bangunan modular (varian *Active* & *Rubble* terpisah). | ⬜ Menunggu |
 | **Tahap 4** | **Entitas, Navigasi, Tempur, & VFX Pool** | `Catmull-Rom` LUT, graf 26-node BFS + Liang-Barsky, 9 entitas base, 4 musuh + 3 sekutu penonton, *rebuild workers*, turret, *projectile/beam pools*, 1.800 partikel GPU, *hit-flash*, *camera shake*. | ⬜ Menunggu |
-| **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, HUD & Audio** | Konektor Rust `piratetok-live-rs` (+ trait cadangan), parser perintah & rate-limiter, nameplate pool, Auto Pilot kamera/pertahanan, **Pause = Save** atomik, HUD Landscape *safe-area*, 11 suara DSP Rust. | ⬜ Menunggu |
+| **Tahap 5** | **TikTok Live Real-Time, Auto Pilot, Pause=Save, HUD & Audio** | Konektor Rust `tiktok-live-connector-rust` (`rustls`) + trait cadangan, parser perintah & rate-limiter, nameplate pool, Auto Pilot kamera/pertahanan, **Pause = Save** atomik, HUD Landscape *safe-area*, 11 suara DSP Rust. | ⬜ Menunggu |
 | **Tahap 6** | **Packaging Android, iOS, & Uji Ketahanan 24 Jam** | Proyek `android/` (`GameActivity` + `cargo-ndk` + `sensorLandscape`), proyek `ios/` (Xcode + `staticlib` + Landscape lock), profiling RAM/VRAM/termal, uji perangkat nyata. | ⬜ Menunggu |
 
 ---
@@ -156,8 +156,8 @@ luna7/
 - **Core Game Engine:** `bevy` (minimal features: `bevy_core_pipeline`, `bevy_pbr`, `bevy_render`, `bevy_ui`, `bevy_text`, `bevy_audio`, `android_shared_stdcxx` untuk Android).
 - **Paralelisme CPU:** `rayon` (atau `AsyncComputeTaskPool` bawaan Bevy) untuk meshing multithread saat loading awal.
 - **Konektor TikTok Live Real-Time:**
-  - Primer: `piratetok-live-rs` (atau `tiktok-live-rust`) dengan `tokio` + `tokio-tungstenite` + `rustls` (TLS murni Rust, nol dependensi OpenSSL) + `prost`.
-  - Adapter Cadangan: `tiktoklive` / `tiktok_live_connector_rust` di balik trait `LiveCommentSource`.
+  - Primer: `tiktok-live-connector-rust` (`0.2.0`, memakai `reqwest` `rustls-tls` + `tokio-tungstenite` `rustls-tls-webpki-roots` + `prost` — TLS murni Rust, nol dependensi OpenSSL untuk Android/iOS).
+  - Adapter Cadangan: adaptasi `rustls` dari protokol direct-WebCast `piratetok-live-rs` di balik trait `LiveCommentSource`.
 - **Serialisasi & Integritas Save:** `serde`, `bincode` (atau `serde_json`), `crc32fast`.
 - **Audio Hardware Output:** `cpal` atau `bevy_audio` (`Decodable` custom PCM stream) dengan synthesizer DSP murni Rust.
 
@@ -416,9 +416,9 @@ pub struct ViewerChatEvent {
 ```
 
 1. **Trait Modular (`LiveCommentSource`):**
-   - Implementasi utama memakai **`piratetok-live-rs`** (atau **`tiktok-live-rust`**) yang mengandalkan **`tokio` + `tokio-tungstenite` + `rustls` + `prost`**.
-   - Penggunaan **`rustls`** (bukan OpenSSL) wajib dipertahankan agar kompilasi silang ke `aarch64-linux-android` dan `aarch64-apple-ios` bersih tanpa dependensi library C sistem.
-   - Implementasi cadangan opsional membungkus **`tiktoklive` / `tiktok_live_connector_rust`** (mendukung endpoint signing opsional jika TikTok mengubah skema handshake WebCast).
+   - Implementasi utama memakai **`tiktok-live-connector-rust`** (`0.2.0`) yang mengandalkan **`tokio` + `tokio-tungstenite` (`rustls-tls-webpki-roots`) + `reqwest` (`rustls-tls`) + `prost`**.
+   - Penggunaan **`rustls`** (bukan OpenSSL) wajib dipertahankan agar kompilasi silang ke `aarch64-linux-android` dan `aarch64-apple-ios` bersih tanpa dependensi library C sistem (`piratetok-live-rs` `0.5.0` default memakai `native-tls`, sehingga jika dipakai sebagai adapter direct-WebCast wajib dialihkan ke `rustls`).
+   - Implementasi cadangan opsional membungkus adaptor direct-WebCast `rustls` di balik trait `LiveCommentSource`.
 2. **Alur Koneksi oleh Host:**
    - Di panel koneksi (muncul saat setup awal atau dari menu Pause), Host mengetik **`@username` akun TikTok yang sedang Live** (tersimpan otomatis di `SaveState` agar tidak perlu mengetik ulang).
    - Game mencoba terhubung ke room live secara langsung. Jika jaringan seluler/Wi-Fi HP putus sementara, supervisor melakukan *reconnect* otomatis dengan backoff `2s → 4s → 8s → 16s → max 30s` tanpa membekukan rendering 3D.
