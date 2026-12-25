@@ -62,7 +62,6 @@ impl Chunk {
 pub struct VoxelWorld {
     chunks: HashMap<IVec3, Chunk>,
     total_voxels: u64,
-    last_chunk: Option<IVec3>,
 }
 
 impl VoxelWorld {
@@ -116,7 +115,6 @@ impl VoxelWorld {
             return;
         }
 
-        self.last_chunk = Some(chunk_coord);
         let chunk = self
             .chunks
             .entry(chunk_coord)
