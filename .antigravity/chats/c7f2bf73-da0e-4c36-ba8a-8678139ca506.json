@@ -316,6 +316,18 @@
       "created_at": "2026-12-25T10:41:08.465Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "c331ae34-7076-400a-99a0-d8cdf7b53994",
+      "role": "user",
+      "content": "Go ahead with the plan.",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-xhigh",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-25T15:36:02.630Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
