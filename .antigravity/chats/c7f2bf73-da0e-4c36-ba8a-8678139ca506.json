@@ -292,6 +292,18 @@
       "created_at": "2026-12-25T10:17:37.199Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "129f97ee-aeb3-47b5-9e3c-d9f8bb165785",
+      "role": "user",
+      "content": "Lanjutkan",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-xhigh",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-25T10:30:55.890Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
