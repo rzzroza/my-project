@@ -201,8 +201,8 @@ where
                 let ao = if cls == MatClass::Opaque {
                     let oa = if v[face.ta] != 0 { 1 } else { -1 };
                     let ob = if v[face.tb] != 0 { 1 } else { -1 };
-                    let (mut ax, mut ay, mut az) = (nx, ny, nz);
-                    let (mut bx, mut by, mut bz) = (nx, ny, nz);
+                    let (mut ax, mut ay, az) = (nx, ny, nz);
+                    let (bx, mut by, mut bz) = (nx, ny, nz);
                     let (mut cx, mut cy, mut cz) = (nx, ny, nz);
 
                     if face.ta == 0 {
